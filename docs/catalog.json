@@ -2,23 +2,68 @@
   "sources": {
     "volume": {
       "label": "ホットペッパービューティーマガジン｜毛量が多い人の髪型",
-      "url": "https://beauty.hotpepper.jp/magazine/325070/"
+      "url": "https://beauty.hotpepper.jp/magazine/325070/",
+      "region": "日本"
     },
     "layers": {
       "label": "FILMS 渋谷｜毛量が多い場合のレイヤー位置",
-      "url": "https://beauty.hotpepper.jp/slnH000589850/blog/bidA126063768.html"
+      "url": "https://beauty.hotpepper.jp/slnH000589850/blog/bidA126063768.html",
+      "region": "日本"
     },
     "waves": {
       "label": "FILMS 渋谷｜クセ毛に合わせるボブの長さと量感",
-      "url": "https://beauty.hotpepper.jp/slnH000589850/blog/bidA127949455.html"
+      "url": "https://beauty.hotpepper.jp/slnH000589850/blog/bidA127949455.html",
+      "region": "日本"
     },
     "fine": {
       "label": "Allure｜細い・少ない髪に厚みを出すカット（英語）",
-      "url": "https://www.allure.com/gallery/best-haircuts-for-thin-hair"
+      "url": "https://www.allure.com/gallery/best-haircuts-for-thin-hair",
+      "region": "米国"
     },
     "fringe": {
       "label": "資生堂 Beauty Journey｜湿気でぺたんとする前髪のアレンジ",
-      "url": "https://www.shiseido.co.jp/sw/beautyinfo/DB006556/"
+      "url": "https://www.shiseido.co.jp/sw/beautyinfo/DB006556/",
+      "region": "日本"
+    },
+    "uk_fine": {
+      "region": "英国",
+      "label": "British Vogue｜細い髪のカット",
+      "url": "https://www.vogue.co.uk/article/best-haircuts-for-thin-hair"
+    },
+    "fr_layers": {
+      "region": "フランス",
+      "label": "Jean Louis David｜髪質に合わせたレイヤー",
+      "url": "https://www.jeanlouisdavid.com/article/conseils/conseils-coupe-femme/degrader-ses-cheveux-pour-quoi-faire"
+    },
+    "fr_curl": {
+      "region": "フランス",
+      "label": "Jean Louis David｜カールに合わせたカット",
+      "url": "https://www.jeanlouisdavid.com/article/conseils/conseils-coupe-femme/conseils-coupe-femme-type-de-cheveux/cheveux-boucles-bien-choisir-sa-coupe"
+    },
+    "fr_fine": {
+      "region": "フランス",
+      "label": "Jean Louis David｜細い髪に動きを出すカット",
+      "url": "https://www.jeanlouisdavid.com/article/conseils/une-coupe-adaptee-et-vos-cheveux-tres-fins-retrouvent-du-volume"
+    },
+    "jp_long_face": {
+      "region": "日本",
+      "label": "ホットペッパービューティーマガジン｜面長と前髪・髪型",
+      "url": "https://beauty.hotpepper.jp/magazine/766645/"
+    },
+    "jp_round_face": {
+      "region": "日本",
+      "label": "ホットペッパービューティーマガジン｜丸顔と顔まわりの髪型",
+      "url": "https://beauty.hotpepper.jp/magazine/884587/"
+    },
+    "kr_volume": {
+      "region": "韓国",
+      "label": "Superchart｜JUNO HAIRのレイヤーカット相談事例（公開体験談・広告協賛記事）",
+      "url": "https://superchart.com/ko/%40suyu-corner-table-4/yeouido-ifc-mall-thick-hair-layered-cut/"
+    },
+    "kr_fringe": {
+      "region": "韓国",
+      "label": "Superchart｜JUNO HAIRのサイドバング相談事例（公開体験談・広告協賛記事）",
+      "url": "https://superchart.com/ko/%40seoul-brown-paper-side-dish-rice/yeouido-junohair-layered-cut-side-bangs/"
     }
   },
   "styles": [
@@ -176,6 +221,333 @@
       ],
       "sources": [
         "fine"
+      ]
+    },
+    {
+      "name": "ビクシー",
+      "prompt": "short layered bixie with tapered nape and soft choppy crown",
+      "reason": "ショートとボブの中間の長さで、表面に軽い動きを出します。",
+      "tags": [
+        "short",
+        "flat",
+        "thin"
+      ],
+      "sources": [
+        "uk_fine"
+      ]
+    },
+    {
+      "name": "顔まわりだけ段を入れたウェーブボブ",
+      "prompt": "wavy chin-length bob, subtle face framing layers, full ends",
+      "reason": "顔まわりに控えめに段を入れ、ゆるいうねりを動きに使います。",
+      "tags": [
+        "bob",
+        "curl",
+        "thin"
+      ],
+      "sources": [
+        "waves",
+        "fr_fine"
+      ]
+    },
+    {
+      "name": "毛先に厚みを残すロング",
+      "prompt": "long straight hair, blunt dense one-length ends, near center part",
+      "reason": "長さと毛先のラインを残すと、細い髪にも厚みがあるように見せられます。",
+      "tags": [
+        "long",
+        "thin",
+        "easy"
+      ],
+      "sources": [
+        "uk_fine",
+        "fine"
+      ]
+    },
+    {
+      "name": "長さを残す質感レイヤー",
+      "prompt": "long layers with face framing and movement at ends, retained length",
+      "reason": "表面と毛先の重なりを調整し、長さを残したまま動きを出します。",
+      "tags": [
+        "long",
+        "spread"
+      ],
+      "sources": [
+        "fr_layers",
+        "kr_volume"
+      ]
+    },
+    {
+      "name": "斜め前髪と横に丸みのあるボブ",
+      "prompt": "chin-length rounded bob, wide rounded sides, soft diagonal fringe",
+      "reason": "前髪と横の丸みで、視線が横にも向く形を作ります。",
+      "tags": [
+        "bob",
+        "fringe"
+      ],
+      "sources": [
+        "jp_long_face"
+      ]
+    },
+    {
+      "name": "長めサイドバングの肩上ボブ",
+      "prompt": "shoulder-skimming lob, extended side bangs flowing into face framing layers",
+      "reason": "頬に沿う長めの前髪を残し、横の髪と自然につなげます。",
+      "tags": [
+        "medium",
+        "fringe"
+      ],
+      "sources": [
+        "jp_round_face",
+        "kr_fringe"
+      ]
+    },
+    {
+      "name": "カールを生かす肩下レイヤー",
+      "prompt": "below-shoulder naturally curly haircut, shape with soft long layers",
+      "reason": "カールが出る位置に合わせて段の高さを調節し、動きを引き出します。",
+      "tags": [
+        "medium",
+        "curl"
+      ],
+      "sources": [
+        "fr_curl"
+      ]
+    },
+    {
+      "name": "トップに動きのあるテクスチャーピクシー",
+      "prompt": "textured pixie, piecey crown layers, softly cropped ears",
+      "reason": "細い髪はトップに短い毛束を作ると、動きと奥行きを出せます。",
+      "tags": [
+        "short",
+        "thin",
+        "flat"
+      ],
+      "sources": [
+        "fine"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "question": "横に広がるクセ毛をまとまりやすくしたい",
+      "advice": "クセと毛量に合わせ、あご下から肩上に厚みを残す案を比較できます。",
+      "answers": {
+        "curl": [
+          "wave",
+          "strong"
+        ]
+      },
+      "terms": [
+        "横に広が",
+        "ふくら",
+        "湿気",
+        "広が"
+      ],
+      "styles": [
+        "厚みを残したあご下ボブ",
+        "顔まわりだけ段を入れたウェーブボブ",
+        "鎖骨の低めレイヤー"
+      ],
+      "sources": [
+        "waves"
+      ]
+    },
+    {
+      "question": "細い髪や少ない毛量を厚く見せたい",
+      "advice": "毛先のラインを残す方法と、トップだけに動きを付ける方法があります。",
+      "answers": {
+        "texture": [
+          "fine"
+        ],
+        "volume": [
+          "low"
+        ]
+      },
+      "terms": [
+        "細い",
+        "毛量が少",
+        "薄く見",
+        "猫っ毛"
+      ],
+      "styles": [
+        "毛先をそろえたワンレンボブ",
+        "毛先に厚みを残すロング",
+        "トップに動きのあるテクスチャーピクシー",
+        "ビクシー"
+      ],
+      "sources": [
+        "fine",
+        "uk_fine"
+      ]
+    },
+    {
+      "question": "トップや前髪がぺたんこになりやすい",
+      "advice": "軽い段や分け目の変更で、トップや前髪に立ち上がりを作る方法があります。",
+      "answers": {},
+      "terms": [
+        "ぺた",
+        "ペタ",
+        "トップ",
+        "ボリュームが出ない"
+      ],
+      "styles": [
+        "サイドパートのショート",
+        "ビクシー",
+        "流し前髪のレイヤーボブ"
+      ],
+      "sources": [
+        "uk_fine",
+        "fringe"
+      ]
+    },
+    {
+      "question": "毛量が多くロングが重く見える",
+      "advice": "長さを残しながら、中間から毛先の重なりを調整する方法があります。",
+      "answers": {
+        "volume": [
+          "high"
+        ]
+      },
+      "terms": [
+        "重い",
+        "毛量が多",
+        "髪が多"
+      ],
+      "styles": [
+        "長さを残す質感レイヤー",
+        "鎖骨の低めレイヤー"
+      ],
+      "sources": [
+        "layers",
+        "fr_layers",
+        "kr_volume"
+      ]
+    },
+    {
+      "question": "面長で、横にも視線が向く形にしたい",
+      "advice": "前髪や横の丸みを使い、縦の印象を和らげる案を比較できます。",
+      "answers": {
+        "face": [
+          "long"
+        ]
+      },
+      "terms": [
+        "面長",
+        "顔が長"
+      ],
+      "styles": [
+        "斜め前髪と横に丸みのあるボブ",
+        "あごラインの丸みボブ"
+      ],
+      "sources": [
+        "jp_long_face"
+      ]
+    },
+    {
+      "question": "丸顔で頬まわりをすっきり見せたい",
+      "advice": "サイドバングを長めに残し、頬の横に縦のラインを作る方法があります。",
+      "answers": {
+        "face": [
+          "round"
+        ]
+      },
+      "terms": [
+        "丸顔",
+        "頬の横幅"
+      ],
+      "styles": [
+        "長めサイドバングの肩上ボブ",
+        "前下がりのストレートボブ"
+      ],
+      "sources": [
+        "jp_round_face",
+        "kr_fringe"
+      ]
+    },
+    {
+      "question": "カールを生かしたい",
+      "advice": "乾いたときのカールの位置や縮み方を見ながら長さと段を調整すると、自然な動きを生かせます。",
+      "answers": {
+        "curl": [
+          "strong"
+        ]
+      },
+      "terms": [
+        "カールを生か",
+        "カールを活か",
+        "クセを生か",
+        "癖を活か",
+        "うねりを活か"
+      ],
+      "styles": [
+        "カールを生かす肩下レイヤー",
+        "肩につくゆるウェーブ",
+        "耳かけウェーブショート"
+      ],
+      "sources": [
+        "fr_curl"
+      ]
+    },
+    {
+      "question": "前髪や分け目が割れやすい",
+      "advice": "斜めに分け、根元の向きを変えるアレンジも選択肢です。",
+      "answers": {},
+      "terms": [
+        "前髪",
+        "分け目",
+        "ぱっくり",
+        "割れ"
+      ],
+      "styles": [
+        "流し前髪のレイヤーボブ",
+        "サイドパートのショート",
+        "長めサイドバングの肩上ボブ"
+      ],
+      "sources": [
+        "fringe",
+        "kr_fringe"
+      ]
+    },
+    {
+      "question": "長さを残したいが動きもほしい",
+      "advice": "全体の長さを保ち、顔まわりや毛先だけに段を入れる方法があります。",
+      "answers": {},
+      "terms": [
+        "長さを残",
+        "切りたくない",
+        "伸ばし中",
+        "動きがほしい"
+      ],
+      "styles": [
+        "長さを残す質感レイヤー",
+        "長めサイドバングの肩上ボブ",
+        "ロングの顔まわりレイヤー"
+      ],
+      "sources": [
+        "fr_layers",
+        "kr_fringe"
+      ]
+    },
+    {
+      "question": "朝のセット時間を短くしたい",
+      "advice": "毛先を薄くしすぎず、自分のクセの出方でまとまりやすいラインを美容師に相談する方法があります。",
+      "answers": {
+        "time": [
+          "three"
+        ]
+      },
+      "terms": [
+        "時短",
+        "セットを楽",
+        "手入れを楽"
+      ],
+      "styles": [
+        "厚みを残したあご下ボブ",
+        "肩のワンレングス"
+      ],
+      "sources": [
+        "waves"
       ]
     }
   ]

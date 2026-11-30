@@ -89,7 +89,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return emit({"type": "error", "message": "顔写真と髪型写真を選び、すべての質問に回答してください。"})
             prepared = self.server.engine.prepare(data)
             reference_length, hair_color = self.server.engine.reference_features(reference)
-            styles, matched, texture = pick_styles(concern, answers, reference_length)
+            styles, matched, texture, cases = pick_styles(concern, answers, reference_length)
             emit({"type": "started", "matched": matched})
             generated_images = set()
             for index, style in enumerate(styles, 1):
@@ -98,7 +98,10 @@ class Handler(SimpleHTTPRequestHandler):
                 if photo in generated_images:
                     raise ValueError("同じ画像が生成されました。別の写真でお試しください。")
                 generated_images.add(photo)
-                emit({"type": "result", "name": style.name, "reason": style.reason, "sources": style.sources, "photo": photo})
+                case = cases.get(style.name, {})
+                sources = list(dict.fromkeys([*case.get("sources", ()), *style.sources]))
+                emit({"type": "result", "name": style.name, "reason": style.reason,
+                      "advice": case.get("advice"), "sources": sources, "photo": photo})
                 print(f"Generated candidate {index} in {monotonic() - started:.1f}s", flush=True)
             emit({"type": "done"})
         except (BrokenPipeError, ConnectionResetError, TimeoutError):

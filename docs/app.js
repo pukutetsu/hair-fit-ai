@@ -9,6 +9,7 @@ const connection = document.getElementById("connection");
 const questions = document.getElementById("questions");
 const photos = new Map();
 let sources = {};
+let catalog;
 
 for (const group of form.querySelectorAll("[data-photo]")) {
   const input = group.querySelector("input");
@@ -93,7 +94,7 @@ function sourceLinks(ids) {
     const entry = document.createElement("li");
     const link = document.createElement("a");
     link.href = sources[id].url;
-    link.textContent = sources[id].label;
+    link.textContent = `${sources[id].region} · ${sources[id].label}`;
     entry.append(link);
     list.append(entry);
   }
@@ -105,7 +106,7 @@ async function loadCatalog() {
   try {
     const reply = await fetch("./catalog.json");
     if (!reply.ok) throw Error();
-    const catalog = await reply.json();
+    catalog = await reply.json();
     sources = catalog.sources;
     for (const style of catalog.styles) {
       const title = document.createElement("h3");
@@ -115,6 +116,17 @@ async function loadCatalog() {
       container.append(title, reason);
       if (style.sources.length) container.append(sourceLinks(style.sources));
     }
+    const heading = document.createElement("h3");
+    heading.textContent = "公開資料から整理した相談例";
+    container.append(heading);
+    for (const item of catalog.cases) {
+      const question = document.createElement("h3");
+      question.textContent = item.question;
+      const advice = document.createElement("p");
+      advice.textContent = item.advice;
+      container.append(question, advice, sourceLinks(item.sources));
+    }
+    document.getElementById("suggest").disabled = false;
   } catch {
     container.textContent = "髪型候補と参考資料を読み込めませんでした。";
   }
@@ -150,13 +162,19 @@ function compressedPhoto(photo) {
 function addResult(item) {
   const card = document.createElement("article");
   const image = document.createElement("img");
-  image.src = "data:image/png;base64," + item.photo;
+  if (item.photo) image.src = "data:image/png;base64," + item.photo;
   image.alt = item.name + "の試着画像";
   const title = document.createElement("h3");
   title.textContent = item.name;
   const reason = document.createElement("p");
   reason.textContent = item.reason;
-  card.append(image, title, reason);
+  if (item.photo) card.append(image);
+  card.append(title, reason);
+  if (item.advice) {
+    const advice = document.createElement("p");
+    advice.textContent = item.advice;
+    card.append(advice);
+  }
   if (item.sources?.length) card.append(sourceLinks(item.sources));
   cards.append(card);
   results.hidden = false;
@@ -215,6 +233,7 @@ form.addEventListener("submit", async event => {
   const controls = Array.from(form.elements).filter(element => !element.disabled);
   controls.forEach(element => { element.disabled = true; });
   cards.replaceChildren();
+  document.getElementById("image-note").hidden = false;
   results.hidden = true;
   progress.textContent = "写真を読み込んでいます。";
   try {
@@ -233,6 +252,31 @@ form.addEventListener("submit", async event => {
   } finally {
     controls.forEach(element => { element.disabled = false; });
   }
+});
+
+document.getElementById("suggest").addEventListener("click", () => {
+  if (!catalog || !questions.childElementCount || !form.reportValidity()) return;
+  const answers = Object.fromEntries(new FormData(form));
+  const text = document.getElementById("concern").value.normalize("NFKC");
+  const cases = catalog.cases.flatMap(item => {
+    const keywords = item.terms.some(term => text.includes(term));
+    const selected = Object.entries(item.answers).some(([key, values]) => values.includes(answers[key]));
+    return keywords || selected ? [{item, weight: keywords ? 5 : 2}] : [];
+  });
+  const shortlist = catalog.styles.map(style => {
+    const matches = cases.filter(({item}) => item.styles.includes(style.name)).sort((a, b) => b.weight - a.weight);
+    return {
+      ...style,
+      score: 20 * Number(style.tags.includes(answers.length)) +
+        matches.reduce((total, match) => total + match.weight, 0),
+      advice: matches[0]?.item.advice,
+      sources: [...new Set([...(matches[0]?.item.sources ?? []), ...style.sources])],
+    };
+  }).sort((left, right) => right.score - left.score).slice(0, 3);
+  document.getElementById("image-note").hidden = true;
+  cards.replaceChildren();
+  shortlist.forEach(addResult);
+  progress.textContent = "回答に合う髪型を3案表示しました。";
 });
 
 loadCatalog();

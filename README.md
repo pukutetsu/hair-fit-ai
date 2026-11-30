@@ -31,3 +31,7 @@ python local/serve.py --model-dir local/models/inpainting --segmenter local/mode
 - 自由入力はキーワード照合で候補選びに反映します。対応語を読み取れない場合は選択回答と写真を使います。候補名と理由は生成を依頼した髪型を表し、画像には長さや形のずれがあり得ます。
 - 検証写真が顔中心のため、肩に届く髪の再現精度が低い例がありました。スマホ実機、Windows環境、外出先からの利用は未検証です。
 - モデルは [Stable Diffusion Inpainting](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-inpainting) と [MediaPipe Image Segmenter](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) です。
+
+### 相談データの更新
+
+`docs/catalog.json` に髪型、参照した公開資料、自分たちの言葉で整理した相談例を管理します。相談例の回答条件・キーワードが一致すると、対応する髪型の候補点が上がり、関連する相談の回答と資料リンクを表示します。資料を追加するときは地域とURLを記録し、公開記事を要約して登録してください。相談データの著者や利用者の写真は取り込みません。公開サイトでの回答からの提案はブラウザー内で完結し、写真を使う生成はローカルサーバーで動きます。

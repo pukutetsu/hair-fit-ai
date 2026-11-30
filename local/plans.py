@@ -56,9 +56,18 @@ def pick_styles(concern, answers, reference_length):
     if answers["time"] in ("three", "five"):
         priorities.add("easy")
 
+    matching_cases = {}
+    for item in CATALOG["cases"]:
+        keyword = any(term in text for term in item["terms"])
+        selected = any(answers[key] in values for key, values in item["answers"].items())
+        if keyword or selected:
+            for name in item["styles"]:
+                matching_cases.setdefault(name, []).append((5 if keyword else 2, item))
+
     desired = answers["length"]
     ranked = sorted(STYLES, key=lambda style: (
         20 * (desired in style.tags)
+        + sum(weight for weight, _ in matching_cases.get(style.name, ()))
         + 5 * len(lengths.intersection(style.tags))
         + 3 * len(tags.intersection(style.tags))
         + 2 * len(priorities.intersection(style.tags))
@@ -67,4 +76,10 @@ def pick_styles(concern, answers, reference_length):
         + (answers["time"] == "ten" and "easy" not in style.tags)
     ), reverse=True)
     texture = CURL_HINTS.get(answers["curl"], "natural texture")
-    return ranked[:3], bool(tags or lengths or not text), texture
+    best_cases = {
+        style.name: max(matching_cases[style.name], key=lambda match: match[0])[1]
+        for style in ranked[:3] if style.name in matching_cases
+    }
+    return ranked[:3], bool(tags or lengths or not text or any(
+        term in text for item in CATALOG["cases"] for term in item["terms"]
+    )), texture, best_cases
