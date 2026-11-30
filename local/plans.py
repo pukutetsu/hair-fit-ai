@@ -1,6 +1,8 @@
 """Select three distinct silhouettes using explicit Japanese concern rules."""
 from dataclasses import dataclass
 import unicodedata
+import json
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -9,30 +11,13 @@ class Style:
     prompt: str
     reason: str
     tags: tuple[str, ...]
+    sources: tuple[str, ...]
 
 
-STYLES = (
-    Style("耳を出すピクシー", "very short tapered chestnut pixie, both ears exposed, flat sides, textured side-swept top",
-          "耳まわりを短くして横幅を抑えます。", ("short", "spread", "easy", "flat")),
-    Style("あごラインの丸みボブ", "chin-length chestnut rounded bob, full rounded ends, side part, tucked behind one ear",
-          "毛先に厚みを残し、まとまりやすい丸みに整えます。", ("bob", "easy", "thin")),
-    Style("前下がりのストレートボブ", "sleek angled asymmetrical chestnut bob, nape short, longer chin-length strands framing cheeks, center part",
-          "顔まわりの長さを残しつつ、横の膨らみを抑えます。", ("bob", "spread", "easy")),
-    Style("サイドパートのショート", "short chestnut side-part crop, sweeping lifted fringe, tapered temples, visible ears",
-          "分け目をずらし、トップと前髪に立ち上がりを出します。", ("short", "flat", "fringe", "thin")),
-    Style("鎖骨の低めレイヤー", "collarbone-length chestnut straight layered lob, low layers only, slim flat sides, natural side part",
-          "長さと毛先の重さを残しながら、表面の広がりを抑えます。", ("medium", "long", "spread", "easy")),
-    Style("肩につくゆるウェーブ", "shoulder-length loose natural waves, diagonal side part, soft movement at ends, chestnut hair",
-          "ゆるい動きを毛先に集め、うねりを活かします。", ("medium", "long", "curl", "flat")),
-    Style("流し前髪のレイヤーボブ", "chin-length textured chestnut layered bob, long side-swept fringe, airy lifted crown",
-          "前髪を斜めに流して、割れやすい分け目を変えます。", ("bob", "fringe", "flat", "thin")),
-    Style("ロングの顔まわりレイヤー", "long straight chestnut hair, face-framing layers below chin, sleek crown, center part",
-          "長さを残し、あご下に動きを出します。", ("long", "spread", "thin")),
-    Style("耳かけウェーブショート", "short soft wavy chestnut crop, one exposed ear, gentle waves on side-swept fringe",
-          "クセを前髪の動きに使い、耳まわりをコンパクトにします。", ("short", "curl", "fringe")),
-    Style("肩のワンレングス", "shoulder-length blunt one-length haircut, smooth ends, balanced center part, natural hair color",
-          "肩までの長さと毛先の重さを残し、まとまりを出します。", ("medium", "easy", "spread")),
+CATALOG = json.loads(
+    (Path(__file__).resolve().parents[1] / "docs" / "catalog.json").read_text(encoding="utf-8")
 )
+STYLES = tuple(Style(**row) for row in CATALOG["styles"])
 GUIDE = {
     "spread": ("広が", "膨ら", "ボリュームを抑", "毛量が多", "横幅"),
     "easy": ("朝", "セット", "時短", "手入れ", "分以内", "楽に"),

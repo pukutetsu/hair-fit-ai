@@ -49,6 +49,11 @@
     <button id="generate" type="submit" disabled>髪型を3案生成</button>
     <p id="generation-status" role="status"></p>
   </form>
+  <details id="catalog">
+    <summary>髪型候補と参考資料を見る</summary>
+    <p>アプリ内の候補から、写真と回答に合わせて3案を選びます。参考資料のリンクは、その髪型を考える際に参考にした内容です。</p>
+    <div id="catalog-list"></div>
+  </details>
   <section id="results" aria-labelledby="results-title" hidden>
     <h2 id="results-title">あなたへの提案</h2>
     <p class="availability">髪型名は生成時の指定です。画像では長さや形が指定と異なる場合があります。</p>

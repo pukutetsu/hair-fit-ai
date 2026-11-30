@@ -8,6 +8,7 @@ const results = document.getElementById("results");
 const connection = document.getElementById("connection");
 const questions = document.getElementById("questions");
 const photos = new Map();
+let sources = {};
 
 for (const group of form.querySelectorAll("[data-photo]")) {
   const input = group.querySelector("input");
@@ -84,6 +85,41 @@ async function loadQuestions() {
   }
 }
 
+function sourceLinks(ids) {
+  const list = document.createElement("ul");
+  list.className = "sources";
+  for (const id of ids) {
+    if (!sources[id]) continue;
+    const entry = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = sources[id].url;
+    link.textContent = sources[id].label;
+    entry.append(link);
+    list.append(entry);
+  }
+  return list;
+}
+
+async function loadCatalog() {
+  const container = document.getElementById("catalog-list");
+  try {
+    const reply = await fetch("./catalog.json");
+    if (!reply.ok) throw Error();
+    const catalog = await reply.json();
+    sources = catalog.sources;
+    for (const style of catalog.styles) {
+      const title = document.createElement("h3");
+      title.textContent = style.name;
+      const reason = document.createElement("p");
+      reason.textContent = style.reason;
+      container.append(title, reason);
+      if (style.sources.length) container.append(sourceLinks(style.sources));
+    }
+  } catch {
+    container.textContent = "髪型候補と参考資料を読み込めませんでした。";
+  }
+}
+
 async function checkConnection() {
   try {
     await loadQuestions();
@@ -121,6 +157,7 @@ function addResult(item) {
   const reason = document.createElement("p");
   reason.textContent = item.reason;
   card.append(image, title, reason);
+  if (item.sources?.length) card.append(sourceLinks(item.sources));
   cards.append(card);
   results.hidden = false;
 }
@@ -198,4 +235,5 @@ form.addEventListener("submit", async event => {
   }
 });
 
+loadCatalog();
 checkConnection();

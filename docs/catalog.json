@@ -1,0 +1,182 @@
+{
+  "sources": {
+    "volume": {
+      "label": "ホットペッパービューティーマガジン｜毛量が多い人の髪型",
+      "url": "https://beauty.hotpepper.jp/magazine/325070/"
+    },
+    "layers": {
+      "label": "FILMS 渋谷｜毛量が多い場合のレイヤー位置",
+      "url": "https://beauty.hotpepper.jp/slnH000589850/blog/bidA126063768.html"
+    },
+    "waves": {
+      "label": "FILMS 渋谷｜クセ毛に合わせるボブの長さと量感",
+      "url": "https://beauty.hotpepper.jp/slnH000589850/blog/bidA127949455.html"
+    },
+    "fine": {
+      "label": "Allure｜細い・少ない髪に厚みを出すカット（英語）",
+      "url": "https://www.allure.com/gallery/best-haircuts-for-thin-hair"
+    },
+    "fringe": {
+      "label": "資生堂 Beauty Journey｜湿気でぺたんとする前髪のアレンジ",
+      "url": "https://www.shiseido.co.jp/sw/beautyinfo/DB006556/"
+    }
+  },
+  "styles": [
+    {
+      "name": "耳を出すピクシー",
+      "prompt": "very short tapered chestnut pixie, both ears exposed, flat sides, textured side-swept top",
+      "reason": "耳まわりを短くして横幅を抑えます。",
+      "tags": [
+        "short",
+        "spread",
+        "easy",
+        "flat"
+      ],
+      "sources": [
+        "volume"
+      ]
+    },
+    {
+      "name": "あごラインの丸みボブ",
+      "prompt": "chin-length chestnut rounded bob, full rounded ends, side part, tucked behind one ear",
+      "reason": "毛先に厚みを残し、まとまりやすい丸みに整えます。",
+      "tags": [
+        "bob",
+        "easy",
+        "thin"
+      ],
+      "sources": [
+        "fine"
+      ]
+    },
+    {
+      "name": "前下がりのストレートボブ",
+      "prompt": "sleek angled asymmetrical chestnut bob, nape short, longer chin-length strands framing cheeks, center part",
+      "reason": "顔まわりの長さを残しつつ、横の膨らみを抑えます。",
+      "tags": [
+        "bob",
+        "spread",
+        "easy"
+      ],
+      "sources": [
+        "volume"
+      ]
+    },
+    {
+      "name": "サイドパートのショート",
+      "prompt": "short chestnut side-part crop, sweeping lifted fringe, tapered temples, visible ears",
+      "reason": "分け目をずらし、トップと前髪に立ち上がりを出します。",
+      "tags": [
+        "short",
+        "flat",
+        "fringe",
+        "thin"
+      ],
+      "sources": [
+        "fringe"
+      ]
+    },
+    {
+      "name": "鎖骨の低めレイヤー",
+      "prompt": "collarbone-length chestnut straight layered lob, low layers only, slim flat sides, natural side part",
+      "reason": "長さと毛先の重さを残しながら、表面の広がりを抑えます。",
+      "tags": [
+        "medium",
+        "long",
+        "spread",
+        "easy"
+      ],
+      "sources": [
+        "layers"
+      ]
+    },
+    {
+      "name": "肩につくゆるウェーブ",
+      "prompt": "shoulder-length loose natural waves, diagonal side part, soft movement at ends, chestnut hair",
+      "reason": "ゆるい動きを毛先に集め、うねりを活かします。",
+      "tags": [
+        "medium",
+        "long",
+        "curl",
+        "flat"
+      ],
+      "sources": []
+    },
+    {
+      "name": "流し前髪のレイヤーボブ",
+      "prompt": "chin-length textured chestnut layered bob, long side-swept fringe, airy lifted crown",
+      "reason": "前髪を斜めに流して、割れやすい分け目を変えます。",
+      "tags": [
+        "bob",
+        "fringe",
+        "flat",
+        "thin"
+      ],
+      "sources": [
+        "fringe"
+      ]
+    },
+    {
+      "name": "ロングの顔まわりレイヤー",
+      "prompt": "long straight chestnut hair, face-framing layers below chin, sleek crown, center part",
+      "reason": "長さを残し、あご下に動きを出します。",
+      "tags": [
+        "long",
+        "spread",
+        "thin"
+      ],
+      "sources": []
+    },
+    {
+      "name": "耳かけウェーブショート",
+      "prompt": "short soft wavy chestnut crop, one exposed ear, gentle waves on side-swept fringe",
+      "reason": "クセを前髪の動きに使い、耳まわりをコンパクトにします。",
+      "tags": [
+        "short",
+        "curl",
+        "fringe"
+      ],
+      "sources": []
+    },
+    {
+      "name": "肩のワンレングス",
+      "prompt": "shoulder-length blunt one-length haircut, smooth ends, balanced center part, natural hair color",
+      "reason": "肩までの長さと毛先の重さを残し、まとまりを出します。",
+      "tags": [
+        "medium",
+        "easy",
+        "spread"
+      ],
+      "sources": [
+        "waves"
+      ]
+    },
+    {
+      "name": "厚みを残したあご下ボブ",
+      "prompt": "below-chin blunt-ended bob, few layers, natural waves, weight at ends",
+      "reason": "広がりやすい髪は、あご下の長さと毛先の厚みを残すと、まとまりを作りやすい場合があります。",
+      "tags": [
+        "bob",
+        "spread",
+        "curl",
+        "easy"
+      ],
+      "sources": [
+        "waves"
+      ]
+    },
+    {
+      "name": "毛先をそろえたワンレンボブ",
+      "prompt": "clean blunt one-length chin-length bob, straight unlayered full ends",
+      "reason": "毛先を切りそろえてラインを出し、細い髪にも厚みがあるように見せます。",
+      "tags": [
+        "bob",
+        "thin",
+        "easy"
+      ],
+      "sources": [
+        "fine"
+      ]
+    }
+  ]
+}
