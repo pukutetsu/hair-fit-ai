@@ -49,11 +49,37 @@ LENGTHS = {
 }
 
 
-def pick_styles(concern):
+FACE_TAGS = {
+    "round": {"spread", "flat"}, "long": {"fringe", "bob"}, "square": {"curl"},
+    "heart": {"bob", "curl"},
+}
+CURL_HINTS = {"straight": "naturally straight texture", "wave": "subtle natural waves",
+              "strong": "visible natural curl texture"}
+
+
+def pick_styles(concern, answers, reference_length):
     text = unicodedata.normalize("NFKC", concern).strip()
     tags = {tag for tag, terms in GUIDE.items() if any(term in text for term in terms)}
     lengths = {tag for tag, terms in LENGTHS.items() if any(term in text for term in terms)}
+    priorities = set(FACE_TAGS.get(answers["face"], ()))
+    if answers["texture"] == "fine" or answers["volume"] == "low":
+        priorities.add("thin")
+    if answers["texture"] == "thick" or answers["volume"] == "high":
+        priorities.add("spread")
+    if answers["curl"] in ("wave", "strong"):
+        priorities.add("curl")
+    if answers["time"] in ("three", "five"):
+        priorities.add("easy")
+
+    desired = answers["length"]
     ranked = sorted(STYLES, key=lambda style: (
-        6 * len(lengths.intersection(style.tags)) + 2 * len(tags.intersection(style.tags))
+        20 * (desired in style.tags)
+        + 5 * len(lengths.intersection(style.tags))
+        + 3 * len(tags.intersection(style.tags))
+        + 2 * len(priorities.intersection(style.tags))
+        + (reference_length in style.tags) * (3 if desired == "unknown" else 1)
+        + (answers["curl"] == "straight" and "curl" not in style.tags)
+        + (answers["time"] == "ten" and "easy" not in style.tags)
     ), reverse=True)
-    return ranked[:3], bool(tags or lengths)
+    texture = CURL_HINTS.get(answers["curl"], "natural texture")
+    return ranked[:3], bool(tags or lengths or not text), texture

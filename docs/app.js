@@ -1,75 +1,107 @@
 "use strict";
 
-const preview = document.getElementById("preview");
-const photo = document.getElementById("photo");
-const status = document.getElementById("photo-status");
-let photoUrl;
-let selection = 0;
 const form = document.getElementById("diagnosis");
 const submit = document.getElementById("generate");
 const progress = document.getElementById("generation-status");
 const cards = document.getElementById("cards");
 const results = document.getElementById("results");
-
-function clearPhoto() {
-  selection += 1;
-  if (photoUrl) URL.revokeObjectURL(photoUrl);
-  photoUrl = undefined;
-  photo.removeAttribute("src");
-  preview.hidden = true;
-  status.textContent = "写真は端末内でプレビューします。";
-}
-
-async function previewPhoto(input) {
-  const file = input.files[0];
-  input.value = "";
-  if (!file) return;
-
-  const request = ++selection;
-  if (file.size > 20 * 1024 * 1024) {
-    status.textContent = "20 MB以下の写真を選んでください。";
-    return;
-  }
-  const candidateUrl = URL.createObjectURL(file);
-  const candidate = new Image();
-  candidate.src = candidateUrl;
-  try {
-    await candidate.decode();
-  } catch {
-    URL.revokeObjectURL(candidateUrl);
-    if (request === selection) status.textContent = "この写真を表示できません。JPEGやPNGなど別の画像を選んでください。";
-    return;
-  }
-  if (request !== selection) {
-    URL.revokeObjectURL(candidateUrl);
-    return;
-  }
-  if (photoUrl) URL.revokeObjectURL(photoUrl);
-  photoUrl = candidateUrl;
-  photo.src = photoUrl;
-  preview.hidden = false;
-  status.textContent = "写真を選択しました。写真は端末内にあります。";
-}
-
-for (const input of [document.getElementById("camera"), document.getElementById("gallery")]) {
-  input.addEventListener("change", () => previewPhoto(input));
-}
-document.getElementById("remove").addEventListener("click", clearPhoto);
-
 const connection = document.getElementById("connection");
+const questions = document.getElementById("questions");
+const photos = new Map();
+
+for (const group of form.querySelectorAll("[data-photo]")) {
+  const input = group.querySelector("input");
+  const preview = group.querySelector("figure");
+  const photo = group.querySelector("img");
+  const status = group.querySelector(".photo-status");
+  const state = {photo, input, url: null, revision: 0};
+  photos.set(group.dataset.photo, state);
+
+  preview.querySelector("button").addEventListener("click", () => {
+    state.revision += 1;
+    if (state.url) URL.revokeObjectURL(state.url);
+    state.url = null;
+    photo.removeAttribute("src");
+    preview.hidden = true;
+    status.textContent = "";
+  });
+
+  async function selectPhoto(event) {
+    const selected = event.currentTarget;
+    const file = selected.files[0];
+    selected.value = "";
+    if (!file) return;
+    const revision = ++state.revision;
+    if (file.size > 20 * 1024 * 1024) {
+      status.textContent = "20 MB以下の写真を選んでください。";
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const candidate = new Image();
+    candidate.src = url;
+    try {
+      await candidate.decode();
+      if (revision !== state.revision) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      if (state.url) URL.revokeObjectURL(state.url);
+      state.url = url;
+      photo.src = url;
+      preview.hidden = false;
+      status.textContent = "写真を選択しました。";
+    } catch {
+      URL.revokeObjectURL(url);
+      if (revision === state.revision) status.textContent = "この写真を表示できません。JPEGやPNGでお試しください。";
+    }
+  }
+  for (const control of group.querySelectorAll("input[type=file]")) {
+    control.addEventListener("change", selectPhoto);
+  }
+}
+
+async function loadQuestions() {
+  const reply = await fetch("./questions.json");
+  if (!reply.ok) throw Error();
+  for (const question of await reply.json()) {
+    const group = document.createElement("fieldset");
+    const legend = document.createElement("legend");
+    legend.textContent = question.title;
+    const options = document.createElement("div");
+    options.className = "options";
+    for (const [value, text] of Object.entries(question.options)) {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = question.id;
+      input.value = value;
+      input.required = true;
+      label.append(input, text);
+      options.append(label);
+    }
+    group.append(legend, options);
+    questions.append(group);
+  }
+}
 
 async function checkConnection() {
   try {
+    await loadQuestions();
+  } catch {
+    connection.textContent = "質問を読み込めませんでした。ページを再読み込みしてください。";
+    return;
+  }
+  try {
     const reply = await fetch("./api/status", {cache: "no-store"});
     if (!reply.ok || !(await reply.json()).ready) throw Error();
-    connection.textContent = "生成すると、写真と悩みをこの画面を配信しているPCに送ります。生成処理で写真を外部サービスに送信したり、履歴に保存したりする機能はありません。";
+    connection.textContent = "生成すると、写真と回答をこの画面を配信しているPCに送ります。生成処理で写真を外部サービスに送信したり、履歴に保存したりする機能はありません。";
     submit.disabled = false;
   } catch {
     connection.textContent = "画像生成には、アプリを配信するPCで生成サーバーを起動する必要があります。";
   }
 }
 
-function compressedPhoto() {
+function compressedPhoto(photo) {
   const ratio = Math.min(1, 1200 / Math.max(photo.naturalWidth, photo.naturalHeight));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(photo.naturalWidth * ratio));
@@ -124,7 +156,7 @@ async function streamResults(reply) {
     }
     if (!done || cards.childElementCount !== 3) throw Error("画像生成が途中で中断されました。");
     progress.textContent = unmatched
-      ? "3枚の画像ができました。入力から対応する悩みを読み取れなかったため、一般的な候補を表示しています。"
+      ? "3枚の画像ができました。自由入力の一部は読み取れなかったため、写真と選択回答を優先しました。"
       : "3枚の画像ができました。下の結果をご覧ください。";
   } finally {
     await reader.cancel().catch(() => {});
@@ -134,15 +166,15 @@ async function streamResults(reply) {
 form.addEventListener("submit", async event => {
   event.preventDefault();
   if (submit.disabled) return;
-  if (!photoUrl || !photo.naturalWidth) {
-    progress.textContent = "顔と髪が写った写真を選んでください。";
-    return;
+  for (const [kind, state] of photos) {
+    if (!state.url || !state.photo.naturalWidth) {
+      progress.textContent = kind === "face" ? "顔写真を選んでください。" : "髪型写真を選んでください。";
+      state.input.focus();
+      return;
+    }
   }
   const concern = document.getElementById("concern").value.trim();
-  if (!concern) {
-    progress.textContent = "髪の悩みや希望を入力してください。";
-    return;
-  }
+  const answers = Object.fromEntries(new FormData(form));
   const controls = Array.from(form.elements).filter(element => !element.disabled);
   controls.forEach(element => { element.disabled = true; });
   cards.replaceChildren();
@@ -152,7 +184,11 @@ form.addEventListener("submit", async event => {
     const reply = await fetch("./api/generate", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({photo: compressedPhoto(), concern}),
+      body: JSON.stringify({
+        photo: compressedPhoto(photos.get("face").photo),
+        reference: compressedPhoto(photos.get("reference").photo),
+        answers, concern,
+      }),
     });
     await streamResults(reply);
   } catch (error) {

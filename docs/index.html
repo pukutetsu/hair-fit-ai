@@ -15,22 +15,35 @@
     <h1>自分の写真で、<br>次の髪型を考える。</h1>
   </header>
   <form id="diagnosis">
-    <fieldset>
-      <legend>今の髪型が分かる写真</legend>
-      <p id="photo-help">明るい場所で正面から撮影し、顔と髪全体を写してください。</p>
-      <div class="photo-actions">
-        <label class="control">写真を撮る<input type="file" id="camera" accept="image/*" capture="user" aria-label="写真を撮る" aria-describedby="photo-help"></label>
-        <label class="control">写真を選ぶ<input type="file" id="gallery" accept="image/*" aria-label="写真を選ぶ" aria-describedby="photo-help"></label>
+    <section aria-labelledby="photos-title">
+      <h2 id="photos-title">写真をアップロード</h2>
+      <div class="photo-grid">
+        <fieldset data-photo="face">
+          <legend>顔写真</legend>
+          <p>顔と髪全体が写った正面の写真。生成画像の元に使います。</p>
+          <div class="photo-actions">
+            <label class="control">顔写真を選ぶ<input type="file" accept="image/*" aria-label="顔写真を選ぶ"></label>
+            <label class="control">写真を撮る<input type="file" accept="image/*" capture="user" aria-label="顔写真を撮る"></label>
+          </div>
+          <figure hidden><img alt="選択した顔写真"><button type="button" class="control">顔写真を外す</button></figure>
+          <p class="photo-status" role="status"></p>
+        </fieldset>
+        <fieldset data-photo="reference">
+          <legend>髪型写真</legend>
+          <p>今の髪型や参考にしたい髪型の写真。髪の色と長さを候補選びに使います。</p>
+          <label class="control">髪型写真を選ぶ<input type="file" accept="image/*" aria-label="髪型写真を選ぶ"></label>
+          <figure hidden><img alt="選択した髪型写真"><button type="button" class="control">髪型写真を外す</button></figure>
+          <p class="photo-status" role="status"></p>
+        </fieldset>
       </div>
-      <figure id="preview" hidden>
-        <img id="photo" alt="選択した顔と髪型の写真">
-        <button id="remove" type="button" class="control">写真を外す</button>
-      </figure>
-      <p id="photo-status" role="status">写真は端末内でプレビューします。</p>
-    </fieldset>
+    </section>
+    <section aria-labelledby="questions-title">
+      <h2 id="questions-title">髪質と仕上がりの希望</h2>
+      <div id="questions" class="question-grid"></div>
+    </section>
     <fieldset>
-      <legend><label for="concern">髪の悩み・仕上がりの希望</label></legend>
-      <textarea id="concern" rows="4" maxlength="500" required placeholder="例　湿気で横に広がります。肩くらいの長さを残して、朝は3分で整えたいです。"></textarea>
+      <legend><label for="concern">その他の希望・悩み（任意）</label></legend>
+      <textarea id="concern" rows="4" maxlength="500" placeholder="例　湿気で横に広がります。前髪は目にかからないようにしたいです。"></textarea>
     </fieldset>
     <p id="connection" class="availability">画像生成サーバーを確認しています。</p>
     <button id="generate" type="submit" disabled>髪型を3案生成</button>

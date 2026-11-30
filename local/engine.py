@@ -33,7 +33,8 @@ class Engine:
         self.segmenter.invoke()
         return self.segmenter.get_tensor(self.segmenter.get_output_details()[0]["index"])[0].argmax(axis=-1)
 
-    def prepare(self, data):
+    @staticmethod
+    def read_photo(data):
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("error", Image.DecompressionBombWarning)
@@ -43,7 +44,31 @@ class Engine:
                     photo = ImageOps.exif_transpose(photo).convert("RGB")
         except (OSError, Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
             raise ValueError("画像を開けません。25メガピクセル以下の写真を使ってください。") from exc
-        original = ImageOps.pad(photo, (SIDE, SIDE), color=(230, 230, 230))
+        return ImageOps.pad(photo, (SIDE, SIDE), color=(230, 230, 230))
+
+    def reference_features(self, data):
+        photo = self.read_photo(data)
+        labels = self.labels(photo)
+        hair = self.hair_mask(labels)
+        bounds = hair.getbbox()
+        if not bounds:
+            raise ValueError("髪型写真から髪を検出できません。髪全体が写った写真を選んでください。")
+        red, green, blue = np.median(np.asarray(photo)[np.asarray(hair) > 0], axis=0)
+        brightness = (red + green + blue) / 3
+        color = "black" if brightness < 50 else "dark brown" if brightness < 100 else "medium brown"
+        if brightness >= 155:
+            color = "light blonde" if red - blue > 28 else "gray"
+        face_rows = np.where((labels == 3).any(axis=1))[0]
+        length = None
+        if face_rows.size > 12:
+            chin = face_rows[-1] * SIDE / labels.shape[0]
+            face_height = face_rows.size * SIDE / labels.shape[0]
+            ratio = (bounds[3] - chin) / face_height
+            length = "short" if ratio < -.25 else "bob" if ratio < .2 else "medium" if ratio < .75 else "long"
+        return length, color
+
+    def prepare(self, data):
+        original = self.read_photo(data)
         labels = self.labels(original)
         hair = self.hair_mask(labels)
         face = (labels == 3).astype(np.uint8)
@@ -69,7 +94,7 @@ class Engine:
         mask = Image.fromarray(np.where(components == largest, 255, 0).astype(np.uint8))
         return mask.resize((SIDE, SIDE), Image.Resampling.NEAREST)
 
-    def generate(self, prepared, style, seed):
+    def generate(self, prepared, style, seed, hair_color, texture_hint):
         original, old_hair, protected, edit = prepared
         # Allow longer silhouettes to extend below the current haircut, alongside the face.
         if any(tag in style.tags for tag in ("medium", "long")):
@@ -79,7 +104,8 @@ class Engine:
             edit = ImageChops.subtract(ImageChops.lighter(edit, expanded), protected)
         with torch.inference_mode():
             generated = self.pipeline(
-                prompt=f"Natural photorealistic haircut portrait, {style.prompt}, realistic hair strands",
+                prompt=(f"Natural photorealistic haircut portrait, {style.prompt.replace('chestnut ', '')}, "
+                        f"{hair_color} hair, {texture_hint}, realistic hair strands"),
                 negative_prompt="wig, cartoon, watermark, text, logo, outline, signature, headset, hair clips",
                 image=original, mask_image=edit, height=SIDE, width=SIDE,
                 num_inference_steps=12, guidance_scale=7,

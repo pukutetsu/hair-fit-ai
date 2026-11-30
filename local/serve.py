@@ -15,6 +15,7 @@ from plans import pick_styles
 
 MAX_BODY = 10_000_000
 ROOT = Path(__file__).resolve().parents[1]
+QUESTIONS = json.loads((ROOT / "docs" / "questions.json").read_text(encoding="utf-8"))
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -77,18 +78,23 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 request = json.loads(self.rfile.read(length))
                 concern = request["concern"].strip()
-                if not 0 < len(concern) <= 500:
+                answers = request["answers"]
+                if len(concern) > 500 or any(
+                    answers[question["id"]] not in question["options"] for question in QUESTIONS
+                ):
                     raise ValueError
                 data = base64.b64decode(request["photo"], validate=True)
+                reference = base64.b64decode(request["reference"], validate=True)
             except (ValueError, AttributeError, TypeError, KeyError, binascii.Error):
-                return emit({"type": "error", "message": "写真と500文字以内の悩みを入力してください。"})
-            styles, matched = pick_styles(concern)
+                return emit({"type": "error", "message": "顔写真と髪型写真を選び、すべての質問に回答してください。"})
             prepared = self.server.engine.prepare(data)
+            reference_length, hair_color = self.server.engine.reference_features(reference)
+            styles, matched, texture = pick_styles(concern, answers, reference_length)
             emit({"type": "started", "matched": matched})
             generated_images = set()
             for index, style in enumerate(styles, 1):
                 started = monotonic()
-                photo = self.server.engine.generate(prepared, style, seed=1200 + index)
+                photo = self.server.engine.generate(prepared, style, seed=1200 + index, hair_color=hair_color, texture_hint=texture)
                 if photo in generated_images:
                     raise ValueError("同じ画像が生成されました。別の写真でお試しください。")
                 generated_images.add(photo)

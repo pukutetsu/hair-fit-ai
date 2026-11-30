@@ -1,0 +1,8 @@
+[
+  {"id":"face","title":"顔型","options":{"oval":"卵型","round":"丸顔","long":"面長","square":"ベース型","heart":"逆三角形","unknown":"わからない"}},
+  {"id":"texture","title":"髪の太さ","options":{"fine":"細め","normal":"普通","thick":"太め","unknown":"わからない"}},
+  {"id":"volume","title":"毛量","options":{"low":"少なめ","normal":"普通","high":"多め","unknown":"わからない"}},
+  {"id":"curl","title":"髪のクセ","options":{"straight":"ほぼ直毛","wave":"ゆるいうねり","strong":"強いうねり・カール","unknown":"わからない"}},
+  {"id":"length","title":"仕上がりの長さ","options":{"short":"ショート","bob":"ボブ","medium":"ミディアム","long":"ロング","unknown":"おまかせ"}},
+  {"id":"time","title":"朝のセット時間","options":{"three":"3分以内","five":"5分程度","ten":"10分程度","unknown":"おまかせ"}}
+]
