@@ -1,0 +1,45 @@
+:root {
+  color-scheme: light;
+  --text: #2d2028;
+  --accent: #823453;
+  --muted: #66535d;
+  --border: #e4cfd8;
+  background: #fff9f7;
+  color: var(--text);
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100% - 2rem, 42rem); margin: auto; padding: 1.5rem 0 3rem; }
+header { margin-bottom: 1.6rem; }
+.brand { margin: 0; color: var(--accent); font-weight: 750; }
+h1 {
+  margin: .4rem 0 0;
+  font: 700 clamp(2rem, 8vw, 3.6rem)/1.25 "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+form { padding: clamp(1rem, 4vw, 1.8rem); background: white; border: 1px solid var(--border); border-radius: 1.2rem; }
+fieldset { padding: 0; margin: 0 0 1.5rem; border: 0; min-width: 0; }
+legend { padding: 0; font-size: 1.2rem; font-weight: 750; }
+p { margin: .45rem 0 .8rem; }
+#photo-status, #photo-help, .availability { color: var(--muted); }
+.photo-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+button, .control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .55rem .8rem;
+  border: 1px solid var(--accent);
+  border-radius: .6rem;
+  background: white;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.control input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+:focus-visible, .control:focus-within { outline: 3px solid #a65172; outline-offset: 3px; }
+button:disabled { border-color: var(--border); color: var(--muted); cursor: default; }
+figure { margin: 1rem 0 0; }
+figure img { display: block; max-width: 100%; max-height: 24rem; object-fit: contain; border-radius: .7rem; margin: 0 0 .65rem; }
+textarea { display: block; margin-top: .5rem; width: 100%; padding: .75rem; border: 1px solid #a48c97; border-radius: .6rem; font: inherit; resize: vertical; color: inherit; }

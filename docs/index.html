@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="自分の写真と髪の悩みから、新しいヘアスタイルを見つける。">
+<title>髪型フィット診断</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="brand">髪型フィット診断</p>
+    <h1>自分の写真で、<br>次の髪型を考える。</h1>
+  </header>
+  <form id="diagnosis">
+    <fieldset>
+      <legend>今の髪型が分かる写真</legend>
+      <p id="photo-help">明るい場所で正面から撮影し、顔と髪全体を写してください。</p>
+      <div class="photo-actions">
+        <label class="control">写真を撮る<input type="file" id="camera" accept="image/*" capture="user" aria-label="写真を撮る" aria-describedby="photo-help"></label>
+        <label class="control">写真を選ぶ<input type="file" id="gallery" accept="image/*" aria-label="写真を選ぶ" aria-describedby="photo-help"></label>
+      </div>
+      <figure id="preview" hidden>
+        <img id="photo" alt="選択した顔と髪型の写真">
+        <button id="remove" type="button" class="control">写真を外す</button>
+      </figure>
+      <p id="photo-status" role="status">写真は端末内でプレビューします。</p>
+    </fieldset>
+    <fieldset>
+      <legend><label for="concern">髪の悩み・仕上がりの希望</label></legend>
+      <textarea id="concern" rows="4" maxlength="500" placeholder="例　湿気で横に広がります。肩くらいの長さを残して、朝は3分で整えたいです。"></textarea>
+    </fieldset>
+    <p class="availability">画像生成の接続前です。写真の選択と入力を試せます。</p>
+    <button type="submit" disabled>髪型を3案生成</button>
+  </form>
+</main>
+</body>
+</html>
