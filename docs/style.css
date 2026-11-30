@@ -43,3 +43,10 @@ button:disabled { border-color: var(--border); color: var(--muted); cursor: defa
 figure { margin: 1rem 0 0; }
 figure img { display: block; max-width: 100%; max-height: 24rem; object-fit: contain; border-radius: .7rem; margin: 0 0 .65rem; }
 textarea { display: block; margin-top: .5rem; width: 100%; padding: .75rem; border: 1px solid #a48c97; border-radius: .6rem; font: inherit; resize: vertical; color: inherit; }
+
+#results { margin-top: 1.5rem; }
+#cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .85rem; }
+#cards article { padding: .75rem; background: white; border: 1px solid var(--border); border-radius: .75rem; }
+#cards img { width: 100%; display: block; border-radius: .45rem; }
+#cards h3 { margin: .65rem 0 .2rem; font-size: 1.05rem; }
+#cards p { margin: 0; }

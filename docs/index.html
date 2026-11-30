@@ -30,11 +30,17 @@
     </fieldset>
     <fieldset>
       <legend><label for="concern">髪の悩み・仕上がりの希望</label></legend>
-      <textarea id="concern" rows="4" maxlength="500" placeholder="例　湿気で横に広がります。肩くらいの長さを残して、朝は3分で整えたいです。"></textarea>
+      <textarea id="concern" rows="4" maxlength="500" required placeholder="例　湿気で横に広がります。肩くらいの長さを残して、朝は3分で整えたいです。"></textarea>
     </fieldset>
-    <p class="availability">画像生成の接続前です。写真の選択と入力を試せます。</p>
-    <button type="submit" disabled>髪型を3案生成</button>
+    <p id="connection" class="availability">画像生成サーバーを確認しています。</p>
+    <button id="generate" type="submit" disabled>髪型を3案生成</button>
+    <p id="generation-status" role="status"></p>
   </form>
+  <section id="results" aria-labelledby="results-title" hidden>
+    <h2 id="results-title">あなたへの提案</h2>
+    <p class="availability">髪型名は生成時の指定です。画像では長さや形が指定と異なる場合があります。</p>
+    <div id="cards"></div>
+  </section>
 </main>
 </body>
 </html>
