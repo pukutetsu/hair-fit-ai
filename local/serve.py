@@ -116,6 +116,7 @@ def main():
         args.host in ipaddress.IPv4Network(network) for network in ("192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12")
     ):
         parser.error("--host must be loopback or the PC's private IPv4 address")
+    engine = Engine(args.model_dir, args.segmenter, args.bf16)
     handler = partial(Handler, directory=str(ROOT / "docs"))
     with ThreadingHTTPServer((str(args.host), args.port), handler) as server:
         host, port = server.server_address
@@ -123,7 +124,7 @@ def main():
         if args.host.is_loopback:
             server.allowed_hosts.add(f"localhost:{port}")
         server.generation_lock = Lock()
-        server.engine = Engine(args.model_dir, args.segmenter, args.bf16)
+        server.engine = engine
         print(f"http://{host}:{port}/", flush=True)
         server.serve_forever()
 
