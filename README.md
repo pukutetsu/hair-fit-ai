@@ -45,3 +45,15 @@ python local/serve.py --model-dir local/models/inpainting --segmenter local/mode
 - 同じ分類と候補の評価協力が20件に達した場合に、同じ根拠点の候補同士の順序にだけ集計値を使います。評価は主観的な参考指標で、カット後の効果は測りません。
 - ローカル試作では同じ結果画面からの送信を1回に制限します。ページの再読み込みなどをまたぐ重複投票を防ぐ仕組みはありません。
 - 一般公開で収集を始める場合は、保存先と運営者の問い合わせ窓口を確定し、ホスティング側の接続ログ、保存期間、削除手順を確認したうえで、実態に合わせたプライバシー表示を公開します。
+
+### 公開用の評価保存先
+
+`deploy/` は Cloudflare Workers の静的ファイル配信と D1 を使う構成です。画像生成は従来のローカル版で行います。
+
+1. Cloudflare の運営アカウントで `hair-fit-feedback` を作成し、選んだデータ保存条件と無料プランを管理画面で確認します。D1 の APAC は配置ヒントで、日本国内固定を意味しません。
+2. `deploy/wrangler.example.jsonc` を `deploy/wrangler.jsonc` にコピーし、実際の D1 データベース ID を設定します。`npx wrangler d1 migrations apply FEEDBACK_DB --remote --config deploy/wrangler.jsonc` でテーブルを準備します。
+3. 初回は `FEEDBACK_ENABLED=false` で公開候補を確認します。Cloudflareのダッシュボードで Workers Logs、呼び出しログ、トレース、Logpush・転送設定を確認します。アプリの設定でログを無効にしても、配信・セキュリティ上の事業者側ログの有無や保持期間は別です。
+4. 公開用問い合わせ先と実際の保存先・ログ条件をプライバシー表示に記載し、テストデータと運用DBを分けた状態で、`PRIVACY_CONTACT` に公開用 `mailto:` または `https:` URLを設定します。運用開始時に `FEEDBACK_ENABLED=true` とし、`npx wrangler deploy --config deploy/wrangler.jsonc` で反映します。停止時は `false` に戻します。
+5. 集計値に誤りがあった場合の更新・削除は D1 管理画面で行います。集計前の写真・自由入力・アクセスログは評価テーブルに入りません。個人単位の評価の照合や取り消しは、個人を識別する情報を持たない設計上できません。連続投稿を抑えるため、Cloudflareのレート制限で接続元IPを使い、評価用DBには保存しません。制限は1分あたり10件、Cloudflareの処理拠点単位です。別のWorkerで同じ名前空間IDを使わないよう確認してください。
+
+公式資料：[D1 の保存場所](https://developers.cloudflare.com/d1/configuration/data-location/)・[D1 の料金](https://developers.cloudflare.com/d1/platform/pricing/)・[Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)。

@@ -3,3 +3,6 @@ __pycache__/
 local/models/
 
 local/*.sqlite3*
+
+deploy/wrangler.jsonc
+.wrangler/

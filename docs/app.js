@@ -149,7 +149,7 @@ async function checkConnection() {
     const reply = await fetch("./api/status", {cache: "no-store"});
     if (!reply.ok) throw Error();
     const state = await reply.json();
-    if (!state.ready) throw Error();
+
     if (state.feedback) {
       fetch("./api/feedback-summary").then(response => {
         if (!response.ok) throw Error();
@@ -158,8 +158,16 @@ async function checkConnection() {
         feedbackScores = scores;
         document.getElementById("feedback-policy").textContent =
           "評価を送信した場合だけ、悩みの分類と候補別の件数を記録します。写真や自由入力の原文、利用者IDは評価用のデータベースに入りません。";
+        if (state.privacyContact) {
+          document.getElementById("feedback-policy").textContent +=
+            " 連続送信を抑えるため、Cloudflareが接続元IPを短時間のレート制限に使います。";
+          const link = document.getElementById("privacy-contact");
+          link.href = state.privacyContact;
+          link.hidden = false;
+        }
       }).catch(() => {});
     }
+    if (!state.ready) throw Error();
     connection.textContent = "生成すると、写真と回答をこの画面を配信しているPCに送ります。生成処理で写真を外部サービスに送信したり、履歴に保存したりする機能はありません。";
     submit.disabled = false;
   } catch {
