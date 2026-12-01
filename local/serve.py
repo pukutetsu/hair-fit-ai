@@ -11,7 +11,8 @@ from threading import Lock
 from time import monotonic
 
 from engine import Engine
-from plans import pick_styles
+from plans import CATALOG, pick_styles
+from feedback import Feedback
 
 MAX_BODY = 10_000_000
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,14 +33,26 @@ class Handler(SimpleHTTPRequestHandler):
         host = self.headers.get("Host")
         return host in self.server.allowed_hosts
 
+    def log_request(self, code="-", size="-"):
+        # Feedback operations leave no per-request access record in this app.
+        if self.path not in {"/api/feedback", "/api/feedback-summary"}:
+            super().log_request(code, size)
+
+    def json_reply(self, data, status=200):
+        body = json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         if not self.allowed_host():
             self.send_error(403)
         elif self.path == "/api/status":
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            self.wfile.write(b'{"ready":true}')
+            self.json_reply({"ready": True, "feedback": self.server.feedback is not None})
+        elif self.path == "/api/feedback-summary" and self.server.feedback is not None:
+            self.json_reply(self.server.feedback.summary())
         else:
             super().do_GET()
 
@@ -49,7 +62,7 @@ class Handler(SimpleHTTPRequestHandler):
         origin = self.headers.get("Origin")
         if origin and origin != "http://" + self.headers["Host"]:
             return self.send_error(403)
-        if self.path != "/api/generate":
+        if self.path not in {"/api/generate", "/api/feedback"}:
             return self.send_error(404)
         if self.headers.get_content_type() != "application/json":
             return self.send_error(415)
@@ -59,6 +72,16 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_error(400)
         if not 0 < length <= MAX_BODY:
             return self.send_error(413)
+        if self.path == "/api/feedback":
+            if self.server.feedback is None:
+                return self.send_error(404)
+            if length > 1024:
+                return self.send_error(413)
+            try:
+                self.server.feedback.record(json.loads(self.rfile.read(length)))
+            except (ValueError, UnicodeDecodeError):
+                return self.json_reply({"saved": False}, 400)
+            return self.json_reply({"saved": True})
         if not self.server.generation_lock.acquire(blocking=False):
             return self.send_error(429)
         try:
@@ -120,11 +143,20 @@ def main():
     parser.add_argument("--host", default="127.0.0.1", type=ipaddress.IPv4Address)
     parser.add_argument("--port", default=8765, type=int)
     parser.add_argument("--bf16", action="store_true")
+    parser.add_argument("--feedback-db", type=Path, help="Opt in to the local aggregate feedback pilot")
     args = parser.parse_args()
     if args.host not in ipaddress.IPv4Network("127.0.0.0/8") and not any(
         args.host in ipaddress.IPv4Network(network) for network in ("192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12")
     ):
         parser.error("--host must be loopback or the PC's private IPv4 address")
+    feedback = None
+    if args.feedback_db:
+        if not args.host.is_loopback:
+            parser.error("the feedback pilot requires a loopback address")
+        if args.feedback_db.resolve().is_relative_to(ROOT / "docs"):
+            parser.error("the feedback database must be outside the served directory")
+        feedback = Feedback(args.feedback_db, [case["id"] for case in CATALOG["cases"]],
+                            [style["id"] for style in CATALOG["styles"]])
     engine = Engine(args.model_dir, args.segmenter, args.bf16)
     handler = partial(Handler, directory=str(ROOT / "docs"))
     with ThreadingHTTPServer((str(args.host), args.port), handler) as server:
@@ -134,6 +166,7 @@ def main():
             server.allowed_hosts.add(f"localhost:{port}")
         server.generation_lock = Lock()
         server.engine = engine
+        server.feedback = feedback
         print(f"http://{host}:{port}/", flush=True)
         server.serve_forever()
 

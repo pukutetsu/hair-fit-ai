@@ -7,6 +7,7 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class Style:
+    id: str
     name: str
     prompt: str
     reason: str

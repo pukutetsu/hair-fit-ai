@@ -50,6 +50,11 @@
     <button id="generate" type="submit" disabled>髪型を3案生成</button>
     <p id="generation-status" role="status"></p>
   </form>
+  <details id="privacy">
+    <summary>写真・回答と改善データの扱い</summary>
+    <p>文章の提案は、選択回答と自由入力をブラウザー内で処理します。写真は画面内でプレビューできます。画像生成を利用できる環境では、生成ボタンを押すと写真と回答を生成用サーバーに送ります。</p>
+    <p id="feedback-policy">この画面で、改善のための評価を収集する機能は有効になっていません。サイトを配信するサービスが保持する接続ログは、そのサービスの設定に従います。</p>
+  </details>
   <details id="catalog">
     <summary>髪型候補と参考資料を見る</summary>
     <p>アプリ内の候補から、写真と回答に合わせて3案を選びます。参考資料のリンクは、その髪型を考える際に参考にした内容です。</p>
@@ -59,6 +64,14 @@
     <h2 id="results-title">あなたへの提案</h2>
     <p id="image-note" class="availability">髪型名は生成時の指定です。画像では長さや形が指定と異なる場合があります。</p>
     <div id="cards"></div>
+    <section id="feedback" hidden aria-labelledby="feedback-title">
+      <h3 id="feedback-title">提案の改善に協力する（任意）</h3>
+      <p>「送信する」を押すと、悩みの分類、表示された候補3件、参考になった候補を件数に加えます。写真、自由入力の原文、利用者IDを評価用データベースに保存しません。</p>
+      <label for="helpful-style">参考になった候補</label>
+      <select id="helpful-style"></select>
+      <button id="send-feedback" type="button">評価を送信する</button>
+      <p id="feedback-status" role="status"></p>
+    </section>
   </section>
 </main>
 </body>

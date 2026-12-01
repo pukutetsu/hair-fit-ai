@@ -10,6 +10,12 @@ const questions = document.getElementById("questions");
 const photos = new Map();
 let sources = {};
 let catalog;
+let feedbackScores = null;
+let feedbackSet = null;
+const feedback = document.getElementById("feedback");
+const helpfulStyle = document.getElementById("helpful-style");
+const sendFeedback = document.getElementById("send-feedback");
+const feedbackStatus = document.getElementById("feedback-status");
 
 for (const group of form.querySelectorAll("[data-photo]")) {
   const input = group.querySelector("input");
@@ -141,7 +147,19 @@ async function checkConnection() {
   }
   try {
     const reply = await fetch("./api/status", {cache: "no-store"});
-    if (!reply.ok || !(await reply.json()).ready) throw Error();
+    if (!reply.ok) throw Error();
+    const state = await reply.json();
+    if (!state.ready) throw Error();
+    if (state.feedback) {
+      fetch("./api/feedback-summary").then(response => {
+        if (!response.ok) throw Error();
+        return response.json();
+      }).then(scores => {
+        feedbackScores = scores;
+        document.getElementById("feedback-policy").textContent =
+          "評価を送信した場合だけ、悩みの分類と候補別の件数を記録します。写真や自由入力の原文、利用者IDは評価用のデータベースに入りません。";
+      }).catch(() => {});
+    }
     connection.textContent = "生成すると、写真と回答をこの画面を配信しているPCに送ります。生成処理で写真を外部サービスに送信したり、履歴に保存したりする機能はありません。";
     submit.disabled = false;
   } catch {
@@ -233,6 +251,8 @@ form.addEventListener("submit", async event => {
   const controls = Array.from(form.elements).filter(element => !element.disabled);
   controls.forEach(element => { element.disabled = true; });
   cards.replaceChildren();
+  feedback.hidden = true;
+  feedbackSet = null;
   document.getElementById("image-note").hidden = false;
   results.hidden = true;
   progress.textContent = "写真を読み込んでいます。";
@@ -263,6 +283,8 @@ document.getElementById("suggest").addEventListener("click", () => {
     const selected = Object.entries(item.answers).some(([key, values]) => values.includes(answers[key]));
     return keywords || selected ? [{item, weight: keywords ? 5 : 2}] : [];
   });
+  const category = [...cases].sort((a, b) => b.weight - a.weight)[0]?.item.id ?? "general";
+  const prior = feedbackScores?.[category] ?? {};
   const shortlist = catalog.styles.map(style => {
     const matches = cases.filter(({item}) => item.styles.includes(style.name)).sort((a, b) => b.weight - a.weight);
     return {
@@ -272,11 +294,41 @@ document.getElementById("suggest").addEventListener("click", () => {
       advice: matches[0]?.item.advice,
       sources: [...new Set([...(matches[0]?.item.sources ?? []), ...style.sources])],
     };
-  }).sort((left, right) => right.score - left.score).slice(0, 3);
+  }).sort((left, right) => right.score - left.score ||
+    (prior[right.id] ?? .5) - (prior[left.id] ?? .5)).slice(0, 3);
   document.getElementById("image-note").hidden = true;
   cards.replaceChildren();
   shortlist.forEach(addResult);
+  feedback.hidden = feedbackScores === null;
+  if (!feedback.hidden) {
+    feedbackSet = {category, shown: shortlist.map(style => style.id)};
+    helpfulStyle.replaceChildren(new Option("選んでください", ""), new Option("参考になった候補はない", "none"));
+    shortlist.forEach(style => helpfulStyle.append(new Option(style.name, style.id)));
+    sendFeedback.disabled = false;
+    feedbackStatus.textContent = "";
+  }
   progress.textContent = "回答に合う髪型を3案表示しました。";
+});
+
+sendFeedback.addEventListener("click", async () => {
+  const chosen = helpfulStyle.value;
+  if (!feedbackSet || !chosen) {
+    feedbackStatus.textContent = "選択肢を選んでください。";
+    return;
+  }
+  const current = feedbackSet;
+  sendFeedback.disabled = true;
+  try {
+    const response = await fetch("./api/feedback", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({...current, helpful: chosen === "none" ? null : chosen}),
+    });
+    if (!response.ok) throw Error();
+    if (feedbackSet === current) feedbackStatus.textContent = "評価を送信しました。";
+  } catch {
+    if (feedbackSet === current) feedbackStatus.textContent = "送信結果を確認できませんでした。";
+  }
 });
 
 loadCatalog();
