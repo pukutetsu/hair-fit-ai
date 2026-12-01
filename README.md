@@ -57,3 +57,5 @@ python local/serve.py --model-dir local/models/inpainting --segmenter local/mode
 5. 集計値に誤りがあった場合の更新・削除は D1 管理画面で行います。集計前の写真・自由入力・アクセスログは評価テーブルに入りません。個人単位の評価の照合や取り消しは、個人を識別する情報を持たない設計上できません。連続投稿を抑えるため、Cloudflareのレート制限で接続元IPを使い、評価用DBには保存しません。制限は1分あたり10件、Cloudflareの処理拠点単位です。別のWorkerで同じ名前空間IDを使わないよう確認してください。
 
 公式資料：[D1 の保存場所](https://developers.cloudflare.com/d1/configuration/data-location/)・[D1 の料金](https://developers.cloudflare.com/d1/platform/pricing/)・[Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)。
+
+問い合わせ窓口を新規に作る場合は、運営用Googleアカウントで Apps Script を開き、`deploy/create-contact-form.gs` を貼り付けて `createHairFitContactForm` を実行します。実行ログの「編集画面」でタイトル・質問を確認し、［公開］から［リンクを知っているすべてのユーザー］を回答者に設定します。［回答］のメニューで新規回答のメール通知を設定します。回答結果の概要は非表示で、回答者には回答の閲覧権を付けません。サイトに掲載するのは回答者用のリンクです。
