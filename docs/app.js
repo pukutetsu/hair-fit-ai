@@ -194,7 +194,15 @@ function addResult(item) {
   title.textContent = item.name;
   const reason = document.createElement("p");
   reason.textContent = item.reason;
-  if (item.photo) card.append(image);
+  if (item.photo) {
+    card.append(image);
+    const save = document.createElement("a");
+    save.className = "save-result";
+    save.href = image.src;
+    save.download = item.name + ".png";
+    save.textContent = "画像を保存";
+    card.append(save);
+  }
   card.append(title, reason);
   if (item.advice) {
     const advice = document.createElement("p");

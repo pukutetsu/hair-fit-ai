@@ -59,3 +59,7 @@ python local/serve.py --model-dir local/models/inpainting --segmenter local/mode
 公式資料：[D1 の保存場所](https://developers.cloudflare.com/d1/configuration/data-location/)・[D1 の料金](https://developers.cloudflare.com/d1/platform/pricing/)・[Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)。
 
 問い合わせ窓口を新規に作る場合は、運営用Googleアカウントで Apps Script を開き、`deploy/create-contact-form.gs` を貼り付けて `createHairFitContactForm` を実行します。実行ログの「編集画面」でタイトル・質問を確認し、［公開］から［リンクを知っているすべてのユーザー］を回答者に設定します。［回答］のメニューで新規回答のメール通知を設定します。回答結果の概要は非表示で、回答者には回答の閲覧権を付けません。サイトに掲載するのは回答者用のリンクです。
+
+### Windowsで自分の写真を使って試す
+
+Python 3.12の64ビット版をインストールし、リポジトリのZIPを展開してから `start-hair-fit.bat` をダブルクリックします。初回はインターネット接続とモデル取得に約2 GBの通信が必要です。生成時の計算は自分のPCで行います。画面が開いたら、顔写真と髪型写真を選んで6問に答え、「髪型を3案生成」を押します。できた画像は「画像を保存」から端末に保存できます。起動したウィンドウを閉じると生成サーバーが止まります。起動ファイルはWindows向けに用意し、サーバーと保存機能はLinuxで検証しました。
