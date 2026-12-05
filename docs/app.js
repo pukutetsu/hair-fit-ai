@@ -156,15 +156,24 @@ async function loadCatalog() {
   }
 }
 
-async function checkConnection() {
+const retryConnection = document.getElementById("retry-connection");
+
+async function initialize() {
   try {
     await loadQuestions();
   } catch {
     connection.textContent = "質問を読み込めませんでした。ページを再読み込みしてください。";
     return;
   }
+  await checkConnection();
+}
+
+async function checkConnection() {
+  submit.disabled = true;
+  retryConnection.hidden = true;
+  connection.textContent = "画像生成サーバーを確認しています。";
   try {
-    const reply = await fetch("./api/status", {cache: "no-store"});
+    const reply = await fetch("./api/status", {cache: "no-store", signal: AbortSignal.timeout(5000)});
     if (!reply.ok) throw Error();
     const state = await reply.json();
 
@@ -189,7 +198,8 @@ async function checkConnection() {
     connection.textContent = "生成すると、写真と回答をこの画面を配信しているPCに送ります。生成処理で写真を外部サービスに送信したり、履歴に保存したりする機能はありません。";
     submit.disabled = false;
   } catch {
-    connection.textContent = "画像生成には、アプリを配信するPCで生成サーバーを起動する必要があります。";
+    connection.textContent = "生成サーバーに接続できません。start-hair-fit.bat のウィンドウを開いたまま、再接続を押してください。";
+    retryConnection.hidden = false;
   }
 }
 
@@ -318,5 +328,6 @@ sendFeedback.addEventListener("click", async () => {
   }
 });
 
+retryConnection.addEventListener("click", checkConnection);
 loadCatalog();
-checkConnection();
+initialize();

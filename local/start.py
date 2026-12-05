@@ -1,5 +1,6 @@
 """Open the personal hair trial only after the loopback server responds."""
 from pathlib import Path
+import json
 from subprocess import Popen
 import sys
 from time import monotonic, sleep
@@ -18,15 +19,16 @@ def main():
         "--segmenter", str(LOCAL / "models" / "selfie-model.tflite"),
     ]) as server:
         try:
-            stop = monotonic() + 120
+            print("Loading the image model. First launch can take several minutes.", flush=True)
+            stop = monotonic() + 600
             while monotonic() < stop and server.poll() is None:
                 try:
                     with urlopen(URL + "api/status", timeout=1) as response:
-                        if response.status == 200:
+                        if response.status == 200 and json.load(response).get("ready") is True:
                             webbrowser.open(URL)
                             print("Keep this window open while using the app.")
                             return server.wait()
-                except (URLError, TimeoutError):
+                except (URLError, TimeoutError, ValueError):
                     sleep(0.5)
             print("The app did not start. Check the error above.")
             return 1
