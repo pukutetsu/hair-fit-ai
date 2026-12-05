@@ -103,7 +103,7 @@ class Handler(SimpleHTTPRequestHandler):
                 concern = request["concern"].strip()
                 answers = request["answers"]
                 if len(concern) > 500 or any(
-                    answers[question["id"]] not in question["options"] for question in QUESTIONS
+                    answers.get(question["id"], "unknown" if question.get("control") == "select" else None) not in question["options"] for question in QUESTIONS
                 ):
                     raise ValueError
                 data = base64.b64decode(request["photo"], validate=True)

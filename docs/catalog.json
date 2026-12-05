@@ -346,6 +346,43 @@
         "fine"
       ],
       "id": "style-20"
+    },
+    {
+      "id": "style-21",
+      "name": "ナチュラルテーパー",
+      "prompt": "short natural taper with softly graduated sides and a textured longer top, natural hairline",
+      "reason": "サイドをすっきりさせ、トップの長さで自然な動きを作ります。",
+      "tags": [
+        "short",
+        "easy",
+        "spread",
+        "flat"
+      ],
+      "sources": []
+    },
+    {
+      "id": "style-22",
+      "name": "長めのセンターパート",
+      "prompt": "ear-length layered curtain haircut, softly parted down the center with weight around the temples",
+      "reason": "前髪を左右に流し、こめかみ周辺に厚みを残します。",
+      "tags": [
+        "short",
+        "fringe",
+        "thin"
+      ],
+      "sources": []
+    },
+    {
+      "id": "style-23",
+      "name": "カーリークロップ",
+      "prompt": "short curly crop with a soft taper, defined natural curls across the top and softly textured fringe",
+      "reason": "クセをトップの立体感に使い、短めのサイドで横の広がりを抑えます。",
+      "tags": [
+        "short",
+        "curl",
+        "spread"
+      ],
+      "sources": []
     }
   ],
   "cases": [
@@ -580,5 +617,51 @@
       ],
       "id": "easy"
     }
-  ]
+  ],
+  "profileWeights": {
+    "gender": {
+      "man": {
+        "style-21": 3,
+        "style-22": 3,
+        "style-23": 3
+      },
+      "woman": {
+        "style-02": 2,
+        "style-05": 2,
+        "style-13": 2
+      }
+    },
+    "age": {
+      "teen": {
+        "style-09": 2,
+        "style-22": 2,
+        "style-12": 2
+      },
+      "20s": {
+        "style-14": 2,
+        "style-22": 2,
+        "style-16": 2
+      },
+      "30s": {
+        "style-05": 2,
+        "style-10": 2,
+        "style-21": 2
+      },
+      "40s": {
+        "style-04": 2,
+        "style-07": 2,
+        "style-10": 2
+      },
+      "50s": {
+        "style-04": 2,
+        "style-12": 2,
+        "style-15": 2
+      },
+      "60s": {
+        "style-04": 2,
+        "style-13": 2,
+        "style-20": 2
+      }
+    }
+  }
 }

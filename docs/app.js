@@ -72,6 +72,16 @@ async function loadQuestions() {
   const reply = await fetch("./questions.json");
   if (!reply.ok) throw Error();
   for (const question of await reply.json()) {
+    if (question.control === "select") {
+      const label = document.createElement("label");
+      label.textContent = question.title + "（任意）";
+      const select = document.createElement("select");
+      select.name = question.id;
+      for (const [value, title] of Object.entries(question.options)) select.add(new Option(title, value));
+      label.append(select);
+      questions.append(label);
+      continue;
+    }
     const group = document.createElement("fieldset");
     const legend = document.createElement("legend");
     legend.textContent = question.title;
@@ -306,7 +316,9 @@ document.getElementById("suggest").addEventListener("click", () => {
     return {
       ...style,
       score: 20 * Number(style.tags.includes(answers.length)) +
-        matches.reduce((total, match) => total + match.weight, 0),
+        matches.reduce((total, match) => total + match.weight, 0) +
+        Object.entries(catalog.profileWeights ?? {}).reduce((total, [key, weights]) =>
+          total + (weights[answers[key]]?.[style.id] ?? 0), 0),
       advice: matches[0]?.item.advice,
       sources: [...new Set([...(matches[0]?.item.sources ?? []), ...style.sources])],
     };

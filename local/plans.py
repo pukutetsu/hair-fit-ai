@@ -72,6 +72,8 @@ def pick_styles(concern, answers, reference_length):
         + 5 * len(lengths.intersection(style.tags))
         + 3 * len(tags.intersection(style.tags))
         + 2 * len(priorities.intersection(style.tags))
+        + sum(weights.get(answers.get(key), {}).get(style.id, 0)
+              for key, weights in CATALOG.get("profileWeights", {}).items())
         + (reference_length in style.tags) * (3 if desired == "unknown" else 1)
         + (answers["curl"] == "straight" and "curl" not in style.tags)
         + (answers["time"] == "ten" and "easy" not in style.tags)
