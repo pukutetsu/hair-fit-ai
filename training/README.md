@@ -11,7 +11,7 @@ HairCSの `render/v4.zip` と `label/v4.csv` を使い、既存のインペイ�
 既存の推論環境に `peft==0.18.0` を追加し、ファイル名を短くそろえて下のように実行します。
 
 ```text
-python training/train-pilot.py --source ./haircs-v4 --model ./local/models/inpainting --output ./pilot-adapter
+python training/train-pilot.py --source ./haircs-v4 --model ./local/models/inpainting --output ./pilot-adapter --train-per-class 20 --holdout-per-class 8
 ```
 
-128pxに切り出した正面レンダーのうち12枚で12ステップのCPU試験を実行し、別の4枚でノイズ予測誤差を照合しました。誤差は0.17705から0.17427に変化しました。実写の本人らしさや髪型品質に対する評価は済んでいません。試験用の重みは公開版に反映していません。
+128pxに切り出した正面レンダーのうち4分類・80枚で80ステップのCPU試験を実行し、重複のない32枚でノイズ予測誤差を照合しました。誤差は0.20959から0.14195に低下しました。この指標は合成画像での検証です。実写の本人らしさや髪型品質を比較する評価は継続中です。試験用の重みは公開版に反映していません。

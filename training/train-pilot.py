@@ -4,6 +4,7 @@ from collections import defaultdict
 import csv
 from io import BytesIO
 import json
+from random import Random
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -18,7 +19,11 @@ parser = ArgumentParser(description=__doc__)
 parser.add_argument("--source", required=True, type=Path, help="Path containing renders.zip and labels.csv")
 parser.add_argument("--model", required=True, type=Path, help="Local Stable Diffusion inpainting checkpoint")
 parser.add_argument("--output", required=True, type=Path, help="Directory to write pilot weights and metrics")
+parser.add_argument("--train-per-class", type=int, default=3)
+parser.add_argument("--holdout-per-class", type=int, default=1)
 args = parser.parse_args()
+if args.train_per_class < 1 or args.holdout_per_class < 1:
+    parser.error("training and holdout counts must be positive")
 source, model, out = args.source, args.model, args.output
 out.mkdir(parents=True, exist_ok=True)
 torch.set_num_threads(2)
@@ -42,9 +47,18 @@ labels = defaultdict(list)
 with (source / "labels.csv").open(newline="") as file:
     for row in csv.DictReader(file):
         labels[row["class"]].append(int(row["number"]))
-labels = {key: ids for key, ids in labels.items() if len(ids) >= 4}
-train_ids = [(category, i) for category, ids in sorted(labels.items()) for i in ids[:3]]
-test_ids = [(category, ids[-1]) for category, ids in sorted(labels.items())]
+minimum = args.train_per_class + args.holdout_per_class
+labels = {key: ids for key, ids in labels.items() if len(ids) >= minimum}
+if not labels:
+    parser.error("no category has enough images for separate training and validation")
+split = Random(12)
+train_ids = []
+test_ids = []
+for category, ids in sorted(labels.items()):
+    chosen = split.sample(ids, minimum)
+    train_ids.extend((category, i) for i in chosen[:args.train_per_class])
+    test_ids.extend((category, i) for i in chosen[args.train_per_class:])
+split.shuffle(train_ids)
 captions = {key: f"front view of a synthetic mannequin, {key} curly hairstyle" for key in labels}
 
 def build_examples(archive, items):
