@@ -1,0 +1,25 @@
+[Unit]
+Description=Hair Fit image generation
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=hair-fit
+Group=hair-fit
+WorkingDirectory=/opt/hair-fit
+Environment=PYTHONUNBUFFERED=1
+Environment=HF_HUB_DISABLE_TELEMETRY=1
+Environment=PATH=/opt/hair-fit/.venv/bin:/usr/bin:/bin
+EnvironmentFile=/etc/hair-fit/generator.env
+ExecStart=/bin/sh /opt/hair-fit/deploy/oci/start.sh
+Restart=on-failure
+RestartSec=10s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/hair-fit/local/models
+
+[Install]
+WantedBy=multi-user.target

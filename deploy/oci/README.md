@@ -17,6 +17,8 @@ HAIR_PASSWORD_HASH='<Caddy の bcrypt ハッシュ>'
 
 リポジトリのルートで `docker compose -f deploy/oci/compose.yaml up -d --build` を実行します。初回はベースモデルのダウンロードと初期化が必要です。ブラウザー認証のユーザー名は `hair` です。
 
+コンテナーのビルドや保管に使う領域を確保できないVMでは、[Pythonとsystemdによる配置手順](native-linux.md)も使えます。
+
 ## ビルド検証
 
 社内プロキシ等のCAが必要なビルドでは、ホストが信頼するCAバンドルを `docker build --secret id=build_ca,src=/etc/ssl/certs/ca-certificates.crt -f deploy/oci/Dockerfile .` のように渡せます。これはビルド時だけ参照します。検証環境では依存関係の取得を確認しましたが、コンテナー用ディスク不足でビルド完了に至りませんでした。実際に配置するVMでビルドと3案生成を確認してください。
@@ -29,3 +31,11 @@ HAIR_PASSWORD_HASH='<Caddy の bcrypt ハッシュ>'
 
 - [Oracle Always Freeの仕様](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
 - [Oracle Free Tierの登録条件](https://www.oracle.com/cloud/free/faq/)
+
+## カード登録なしの試用候補
+
+Lightning AI Studioは公式案内上、カード登録なしで始められます。無料の標準CPU構成は4 CPU・16 GBで、無料アクティブCPUセッションには4時間の制限があります。Port viewerとAPI builderはWebアプリを接続する仕組みですが、このアプリで無料枠の利用可否、自動復帰、3案生成の応答時間、写真の保存・接続ログ、利用者を制限できるかは実機で確認します。写真送信の試験には許諾済みの検証写真を使います。
+
+- [Lightning AI Studioの登録とCPU](https://platform.lightning.ai/studio)
+- [無料枠とセッション上限](https://lightning.ai/pricing)
+- [Webアプリを接続する手順](https://lightning.ai/docs/platform/build/host-web-apps/expose-web-apps)
