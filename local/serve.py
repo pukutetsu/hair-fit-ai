@@ -108,10 +108,18 @@ class Handler(SimpleHTTPRequestHandler):
                     raise ValueError
                 data = base64.b64decode(request["photo"], validate=True)
                 reference = base64.b64decode(request["reference"], validate=True)
+                detail = request.get("concernPhoto")
+                concern_photo = base64.b64decode(detail, validate=True) if detail else None
             except (ValueError, AttributeError, TypeError, KeyError, binascii.Error):
                 return emit({"type": "error", "message": "顔写真と髪型写真を選び、すべての質問に回答してください。"})
             prepared = self.server.engine.prepare(data)
             reference_length, hair_color = self.server.engine.reference_features(reference)
+            if concern_photo:
+                try:
+                    _, detail_color = self.server.engine.reference_features(concern_photo)
+                    hair_color = detail_color
+                except ValueError:
+                    pass  # A close-up may lack a detectable hair region.
             styles, matched, texture, cases = pick_styles(concern, answers, reference_length)
             emit({"type": "started", "matched": matched})
             generated_images = set()

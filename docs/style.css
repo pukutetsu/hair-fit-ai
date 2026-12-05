@@ -92,3 +92,6 @@ form h2 { margin: 0 0 .85rem; font-size: 1.25rem; }
 #feedback select { display: block; width: min(100%, 24rem); font: inherit; min-height: 44px; margin: .4rem 0 .7rem; }
 
 .save-result { display: inline-block; color: var(--accent); margin-top: .55rem; }
+
+[data-photo="concern"] img {max-width: min(180px, 100%); height: auto;}
+.question-grid .options label img {border-radius: .5rem; object-fit: contain; flex-shrink: 0;}

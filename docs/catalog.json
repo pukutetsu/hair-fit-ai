@@ -80,7 +80,8 @@
       "sources": [
         "volume"
       ],
-      "id": "style-01"
+      "id": "style-01",
+      "audience": "woman"
     },
     {
       "name": "あごラインの丸みボブ",
@@ -94,7 +95,8 @@
       "sources": [
         "fine"
       ],
-      "id": "style-02"
+      "id": "style-02",
+      "audience": "woman"
     },
     {
       "name": "前下がりのストレートボブ",
@@ -108,7 +110,8 @@
       "sources": [
         "volume"
       ],
-      "id": "style-03"
+      "id": "style-03",
+      "audience": "woman"
     },
     {
       "name": "サイドパートのショート",
@@ -123,7 +126,8 @@
       "sources": [
         "fringe"
       ],
-      "id": "style-04"
+      "id": "style-04",
+      "audience": "woman"
     },
     {
       "name": "鎖骨の低めレイヤー",
@@ -138,7 +142,8 @@
       "sources": [
         "layers"
       ],
-      "id": "style-05"
+      "id": "style-05",
+      "audience": "woman"
     },
     {
       "name": "肩につくゆるウェーブ",
@@ -151,7 +156,8 @@
         "flat"
       ],
       "sources": [],
-      "id": "style-06"
+      "id": "style-06",
+      "audience": "woman"
     },
     {
       "name": "流し前髪のレイヤーボブ",
@@ -166,7 +172,8 @@
       "sources": [
         "fringe"
       ],
-      "id": "style-07"
+      "id": "style-07",
+      "audience": "woman"
     },
     {
       "name": "ロングの顔まわりレイヤー",
@@ -178,7 +185,8 @@
         "thin"
       ],
       "sources": [],
-      "id": "style-08"
+      "id": "style-08",
+      "audience": "woman"
     },
     {
       "name": "耳かけウェーブショート",
@@ -190,7 +198,8 @@
         "fringe"
       ],
       "sources": [],
-      "id": "style-09"
+      "id": "style-09",
+      "audience": "woman"
     },
     {
       "name": "肩のワンレングス",
@@ -204,7 +213,8 @@
       "sources": [
         "waves"
       ],
-      "id": "style-10"
+      "id": "style-10",
+      "audience": "woman"
     },
     {
       "name": "厚みを残したあご下ボブ",
@@ -219,7 +229,8 @@
       "sources": [
         "waves"
       ],
-      "id": "style-11"
+      "id": "style-11",
+      "audience": "woman"
     },
     {
       "name": "毛先をそろえたワンレンボブ",
@@ -233,7 +244,8 @@
       "sources": [
         "fine"
       ],
-      "id": "style-12"
+      "id": "style-12",
+      "audience": "woman"
     },
     {
       "name": "ビクシー",
@@ -247,7 +259,8 @@
       "sources": [
         "uk_fine"
       ],
-      "id": "style-13"
+      "id": "style-13",
+      "audience": "woman"
     },
     {
       "name": "顔まわりだけ段を入れたウェーブボブ",
@@ -262,7 +275,8 @@
         "waves",
         "fr_fine"
       ],
-      "id": "style-14"
+      "id": "style-14",
+      "audience": "woman"
     },
     {
       "name": "毛先に厚みを残すロング",
@@ -277,7 +291,8 @@
         "uk_fine",
         "fine"
       ],
-      "id": "style-15"
+      "id": "style-15",
+      "audience": "woman"
     },
     {
       "name": "長さを残す質感レイヤー",
@@ -291,7 +306,8 @@
         "fr_layers",
         "kr_volume"
       ],
-      "id": "style-16"
+      "id": "style-16",
+      "audience": "woman"
     },
     {
       "name": "斜め前髪と横に丸みのあるボブ",
@@ -304,7 +320,8 @@
       "sources": [
         "jp_long_face"
       ],
-      "id": "style-17"
+      "id": "style-17",
+      "audience": "woman"
     },
     {
       "name": "長めサイドバングの肩上ボブ",
@@ -318,7 +335,8 @@
         "jp_round_face",
         "kr_fringe"
       ],
-      "id": "style-18"
+      "id": "style-18",
+      "audience": "woman"
     },
     {
       "name": "カールを生かす肩下レイヤー",
@@ -331,7 +349,8 @@
       "sources": [
         "fr_curl"
       ],
-      "id": "style-19"
+      "id": "style-19",
+      "audience": "woman"
     },
     {
       "name": "トップに動きのあるテクスチャーピクシー",
@@ -345,7 +364,8 @@
       "sources": [
         "fine"
       ],
-      "id": "style-20"
+      "id": "style-20",
+      "audience": "woman"
     },
     {
       "id": "style-21",
@@ -358,7 +378,8 @@
         "spread",
         "flat"
       ],
-      "sources": []
+      "sources": [],
+      "audience": "man"
     },
     {
       "id": "style-22",
@@ -370,7 +391,8 @@
         "fringe",
         "thin"
       ],
-      "sources": []
+      "sources": [],
+      "audience": "man"
     },
     {
       "id": "style-23",
@@ -382,7 +404,47 @@
         "curl",
         "spread"
       ],
-      "sources": []
+      "sources": [],
+      "audience": "man"
+    },
+    {
+      "id": "style-24",
+      "name": "スリックバック",
+      "prompt": "classic medium-length masculine brushed-back haircut, softly tapered sides",
+      "reason": "",
+      "tags": [
+        "medium",
+        "flat",
+        "spread"
+      ],
+      "sources": [],
+      "audience": "man"
+    },
+    {
+      "id": "style-25",
+      "name": "ミディアムシャグ",
+      "prompt": "masculine neck-length shag, loose layers and textured fringe",
+      "reason": "",
+      "tags": [
+        "medium",
+        "curl",
+        "fringe"
+      ],
+      "sources": [],
+      "audience": "man"
+    },
+    {
+      "id": "style-26",
+      "name": "肩までのナチュラルレイヤー",
+      "prompt": "masculine shoulder-length natural layered haircut, relaxed center part",
+      "reason": "",
+      "tags": [
+        "long",
+        "easy",
+        "curl"
+      ],
+      "sources": [],
+      "audience": "man"
     }
   ],
   "cases": [
