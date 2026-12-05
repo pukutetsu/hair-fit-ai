@@ -6,3 +6,5 @@ local/*.sqlite3*
 
 deploy/wrangler.jsonc
 .wrangler/
+
+generation-quota.sqlite3*

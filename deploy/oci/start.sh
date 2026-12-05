@@ -7,4 +7,4 @@ if [ ! -f local/models/.download-complete ]; then
   touch local/models/.download-complete
 fi
 exec python local/serve.py --model-dir local/models/inpainting \
-  --segmenter local/models/selfie-model.tflite --public-origin "$HAIR_PUBLIC_ORIGIN"
+  --segmenter local/models/selfie-model.tflite --public-origin "$HAIR_PUBLIC_ORIGIN" --daily-limit "${HAIR_DAILY_LIMIT:-10}"

@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 from engine import Engine
 from plans import CATALOG, pick_styles
+from quota import DailyQuota
 from feedback import Feedback
 
 MAX_BODY = 10_000_000
@@ -114,6 +115,8 @@ class Handler(SimpleHTTPRequestHandler):
                 concern_photo = base64.b64decode(detail, validate=True) if detail else None
             except (ValueError, AttributeError, TypeError, KeyError, binascii.Error):
                 return emit({"type": "error", "message": "顔写真と髪型写真を選び、すべての質問に回答してください。"})
+            if self.server.quota and not self.server.quota.reserve():
+                return emit({"type": "error", "message": "本日の無料生成枠に達しました。日本時間の翌日以降にお試しください。"})
             prepared = self.server.engine.prepare(data)
             reference_length, hair_color = self.server.engine.reference_features(reference)
             if concern_photo:
@@ -155,7 +158,10 @@ def main():
     parser.add_argument("--bf16", action="store_true")
     parser.add_argument("--feedback-db", type=Path, help="Opt in to the local aggregate feedback pilot")
     parser.add_argument("--public-origin", help="Exact HTTPS origin served by a reverse proxy on this machine")
+    parser.add_argument("--daily-limit", type=int, default=10, help="Generation requests allowed per Japan-time day in cloud mode")
     args = parser.parse_args()
+    if args.daily_limit < 1:
+        parser.error("--daily-limit must be a positive integer")
     public_host = None
     if args.public_origin:
         parsed = urlsplit(args.public_origin)
@@ -186,6 +192,7 @@ def main():
         if public_host:
             server.allowed_hosts.add(public_host)
         server.public_origin = args.public_origin
+        server.quota = DailyQuota(args.segmenter.parent / "generation-quota.sqlite3", args.daily_limit) if public_host else None
         server.generation_lock = Lock()
         server.engine = engine
         server.feedback = feedback

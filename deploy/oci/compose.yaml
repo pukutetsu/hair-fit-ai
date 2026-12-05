@@ -5,6 +5,7 @@ services:
       dockerfile: deploy/oci/Dockerfile
     network_mode: host
     environment:
+      HAIR_DAILY_LIMIT: ${HAIR_DAILY_LIMIT:-10}
       HAIR_PUBLIC_ORIGIN: https://${HAIR_DOMAIN:?Set HAIR_DOMAIN}
     volumes:
       - models:/app/local/models
