@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 from threading import Lock
 from time import monotonic
+from urllib.parse import urlsplit
 
 from engine import Engine
 from plans import CATALOG, pick_styles
@@ -35,7 +36,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def log_request(self, code="-", size="-"):
         # Feedback operations leave no per-request access record in this app.
-        if self.path not in {"/api/feedback", "/api/feedback-summary"}:
+        if not self.server.public_origin and self.path not in {"/api/feedback", "/api/feedback-summary"}:
             super().log_request(code, size)
 
     def json_reply(self, data, status=200):
@@ -50,7 +51,7 @@ class Handler(SimpleHTTPRequestHandler):
         if not self.allowed_host():
             self.send_error(403)
         elif self.path == "/api/status":
-            self.json_reply({"ready": True, "feedback": self.server.feedback is not None})
+            self.json_reply({"ready": True, "feedback": self.server.feedback is not None, "cloud": bool(self.server.public_origin)})
         elif self.path == "/api/feedback-summary" and self.server.feedback is not None:
             self.json_reply(self.server.feedback.summary())
         else:
@@ -60,7 +61,8 @@ class Handler(SimpleHTTPRequestHandler):
         if not self.allowed_host():
             return self.send_error(403)
         origin = self.headers.get("Origin")
-        if origin and origin != "http://" + self.headers["Host"]:
+        expected_origin = self.server.public_origin or "http://" + self.headers["Host"]
+        if (self.server.public_origin or origin) and origin != expected_origin:
             return self.send_error(403)
         if self.path not in {"/api/generate", "/api/feedback"}:
             return self.send_error(404)
@@ -152,7 +154,16 @@ def main():
     parser.add_argument("--port", default=8765, type=int)
     parser.add_argument("--bf16", action="store_true")
     parser.add_argument("--feedback-db", type=Path, help="Opt in to the local aggregate feedback pilot")
+    parser.add_argument("--public-origin", help="Exact HTTPS origin served by a reverse proxy on this machine")
     args = parser.parse_args()
+    public_host = None
+    if args.public_origin:
+        parsed = urlsplit(args.public_origin)
+        if (not args.host.is_loopback or args.feedback_db or parsed.scheme != "https"
+                or not parsed.hostname or parsed.netloc != parsed.hostname
+                or args.public_origin != f"https://{parsed.hostname}"):
+            parser.error("cloud mode requires a loopback listener, feedback disabled and https://hostname")
+        public_host = parsed.hostname
     if args.host not in ipaddress.IPv4Network("127.0.0.0/8") and not any(
         args.host in ipaddress.IPv4Network(network) for network in ("192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12")
     ):
@@ -172,6 +183,9 @@ def main():
         server.allowed_hosts = {f"{host}:{port}"}
         if args.host.is_loopback:
             server.allowed_hosts.add(f"localhost:{port}")
+        if public_host:
+            server.allowed_hosts.add(public_host)
+        server.public_origin = args.public_origin
         server.generation_lock = Lock()
         server.engine = engine
         server.feedback = feedback

@@ -1,0 +1,27 @@
+# クラウド画像生成の試用構成
+
+Web画面と3案生成APIを同じHTTPSアドレスで動かします。既存の本人写真ベースの生成モデルをCPUで実行します。画像生成に有料AI APIは使いません。
+
+## 配置条件
+
+- Oracle Cloud Always Free対象のLinux VM、Arm64またはx86-64。Ampere A1の新規無料枠では2 OCPU・12 GBが現在の上限です。契約・リージョンの空きや性能は実機で確認します。
+- DockerとDocker Compose v2、VMを指すDNS名、HTTPS証明書の発行に必要なTCP 80・443。アプリ本体の8765番はループバック専用です。
+- ブラウザー認証用パスワード。Caddyの `hash-password` で作成し、平文をファイルや履歴に残しません。
+
+`deploy/oci/.env` に次の2行を用意します。ハッシュはシングルクォートで囲みます。
+
+```dotenv
+HAIR_DOMAIN=your-host.example.org
+HAIR_PASSWORD_HASH='<Caddy の bcrypt ハッシュ>'
+```
+
+リポジトリのルートで `docker compose -f deploy/oci/compose.yaml up -d --build` を実行します。初回はベースモデルのダウンロードと初期化が必要です。ブラウザー認証のユーザー名は `hair` です。
+
+## 公開確認
+
+まず許諾済みの検証写真で、スマホから入力、同意、3案生成、PNG保存までを確認します。生成時には画面と同じホストに写真と回答を送信します。アプリは写真や回答をファイル・リクエストログに保存せず、既存の改善データ収集は無効です。ホストの接続情報の扱いは契約と実機の設定を確認します。
+
+アプリはHTTPS用のオリジンが合う場合だけ生成リクエストを受け付けます。認証とTLSを担当するCaddy経由で使う構成です。サーバーの写真を学習用に流用する機能はありません。
+
+- [Oracle Always Freeの仕様](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
+- [Oracle Free Tierの登録条件](https://www.oracle.com/cloud/free/faq/)

@@ -1,0 +1,16 @@
+{
+	admin off
+}
+
+{$HAIR_DOMAIN} {
+	basic_auth {
+		hair {$HAIR_PASSWORD_HASH}
+	}
+	request_body {
+		max_size 10000000
+	}
+	reverse_proxy 127.0.0.1:8765 {
+		header_up -Authorization
+		flush_interval -1
+	}
+}

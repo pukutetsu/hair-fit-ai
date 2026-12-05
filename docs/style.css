@@ -95,3 +95,5 @@ form h2 { margin: 0 0 .85rem; font-size: 1.25rem; }
 
 [data-photo="concern"] img {max-width: min(180px, 100%); height: auto;}
 .question-grid .options label img {border-radius: .5rem; object-fit: contain; flex-shrink: 0;}
+
+#cloud-consent:not([hidden]) {display:block;margin:.75rem 0;}

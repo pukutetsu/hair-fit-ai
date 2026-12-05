@@ -1,0 +1,73 @@
+{
+  "train_ids": [
+    [
+      "bob",
+      3
+    ],
+    [
+      "bob",
+      6
+    ],
+    [
+      "bob",
+      17
+    ],
+    [
+      "long",
+      1
+    ],
+    [
+      "long",
+      2
+    ],
+    [
+      "long",
+      4
+    ],
+    [
+      "short",
+      12
+    ],
+    [
+      "short",
+      14
+    ],
+    [
+      "short",
+      16
+    ],
+    [
+      "shoulder",
+      0
+    ],
+    [
+      "shoulder",
+      7
+    ],
+    [
+      "shoulder",
+      10
+    ]
+  ],
+  "test_ids": [
+    [
+      "bob",
+      649
+    ],
+    [
+      "long",
+      644
+    ],
+    [
+      "short",
+      642
+    ],
+    [
+      "shoulder",
+      648
+    ]
+  ],
+  "resolution": 128,
+  "holdout_before": 0.17704600398428738,
+  "holdout_after": 0.1742689522798173
+}

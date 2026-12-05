@@ -6,7 +6,7 @@
 <meta name="description" content="自分の写真と髪の悩みから、新しいヘアスタイルを見つける。">
 <title>髪型フィット診断</title>
 <link rel="stylesheet" href="style.css?v=6">
-<script src="app.js?v=7" defer></script>
+<script src="app.js?v=8" defer></script>
 </head>
 <body>
 <main>
@@ -53,6 +53,7 @@
       <textarea id="concern" rows="4" maxlength="500" placeholder="例　湿気で横に広がります。前髪は目にかからないようにしたいです。"></textarea>
     </fieldset>
     <p id="connection" class="availability">画像生成サーバーを確認しています。</p>
+    <label id="cloud-consent" hidden><input type="checkbox" id="allow-cloud"> このサーバーへ写真と回答を送信し、髪型画像の生成に使うことに同意します。</label>
     <button id="retry-connection" type="button" hidden>生成サーバーに再接続</button>
     <button id="generate" type="submit" disabled>髪型を3案生成</button>
     <p id="generation-status" role="status"></p>

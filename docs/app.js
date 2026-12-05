@@ -156,6 +156,8 @@ async function loadCatalog() {
   }
 }
 
+const cloudConsent = document.getElementById("cloud-consent");
+const allowCloud = document.getElementById("allow-cloud");
 const retryConnection = document.getElementById("retry-connection");
 
 async function initialize() {
@@ -195,7 +197,11 @@ async function checkConnection() {
       }).catch(() => {});
     }
     if (!state.ready) throw Error();
-    connection.textContent = "生成すると、写真と回答をこの画面を配信しているPCに送ります。生成処理で写真を外部サービスに送信したり、履歴に保存したりする機能はありません。";
+    cloudConsent.hidden = !state.cloud;
+    allowCloud.required = Boolean(state.cloud);
+    connection.textContent = state.cloud
+      ? `写真と回答の送信先は ${location.host} です。アプリは生成に使用し、ファイルやログに保存したり学習に使用したりする機能はありません。`
+      : "生成すると、写真と回答をこの画面を配信しているPCに送ります。生成処理で写真を外部サービスに送信したり、履歴に保存したりする機能はありません。";
     submit.disabled = false;
   } catch {
     connection.textContent = "生成サーバーに接続できません。start-hair-fit.bat のウィンドウを開いたまま、再接続を押してください。";
@@ -269,7 +275,7 @@ async function streamResults(reply) {
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
-  if (submit.disabled) return;
+  if (submit.disabled || (!cloudConsent.hidden && !allowCloud.checked)) return;
   for (const [kind, state] of photos) {
     if (kind !== "concern" && (!state.url || !state.photo.naturalWidth)) {
       progress.textContent = kind === "face" ? "顔写真を選んでください。" : "髪型写真を選んでください。";

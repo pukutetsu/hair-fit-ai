@@ -1,0 +1,6 @@
+.git
+.wrangler
+.venv
+**/__pycache__
+local/models
+deploy/oci/.env
